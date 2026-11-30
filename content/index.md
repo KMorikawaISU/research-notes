@@ -7,7 +7,7 @@ A notebook for organizing study notes and exploring their connections.
 
 ## Notes
 
-- [[missing-data-analysis|Missing Data Analysis]] — **TEST**
+- [[multiple-imputation|Multiple Imputation Under MAR]]
 - [[survey-sampling|Survey Sampling]] — **EXAMPLE**
 
 ## Explore the map
