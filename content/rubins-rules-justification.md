@@ -1,5 +1,5 @@
 ---
-title: "Justification of Rubin's Rules"
+title: "Rubin's Rules"
 description: "A conditional variance identity, a frequentist coverage theorem, and the finite-imputation approximation behind Rubin's rules."
 tags:
   - missing-data
