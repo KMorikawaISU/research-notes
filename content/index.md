@@ -8,8 +8,8 @@ A notebook for organizing study notes and exploring their connections.
 
 ## Notes
 
-- [[survey-sampling|Survey Sampling]] — EXAMPLE
-- [[multiple-imputation|Multiple Imputation Under MAR]]
+- [[multiple-imputation|An Outline of Conventional Multiple Imputation under MAR]]
+- [[rubins-rules-justification|Justification of Rubin's Rules]]
 
 ## Explore the map
 
