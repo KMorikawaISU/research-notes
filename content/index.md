@@ -12,6 +12,7 @@ A notebook for organizing study notes and exploring their connections.
 - [[multiple-imputation|Multiple imputation]]
 - [[mice|MICE]]
 - [[rubins-rules-justification|Justification of Rubin's Rules]]
+- [[dirichlet-process|Dirichlet Process]]
 
 ## Explore the map
 
