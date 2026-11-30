@@ -5,10 +5,11 @@ description: Connected study notes in statistics and mathematics.
 
 A notebook for organizing study notes and exploring their connections.
 
+
 ## Notes
 
+- [[survey-sampling|Survey Sampling]] — EXAMPLE
 - [[multiple-imputation|Multiple Imputation Under MAR]]
-- [[survey-sampling|Survey Sampling]] — **EXAMPLE**
 
 ## Explore the map
 
