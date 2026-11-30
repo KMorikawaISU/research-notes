@@ -146,26 +146,6 @@ Hughes et al. (2014, Proposition 1) give sufficient conditions for exact equival
 
 Liu et al. (2014) give conditions for asymptotic equivalence to joint-model Bayesian imputation and, in certain cases without full compatibility, consistency of a specified combined estimator. See their Theorems 1 and 3 for the conditions.
 
-## 4. Does MICE require MCAR?
-
-**No.** Under MAR, the full conditional identity relevant to imputing a missing coordinate is
-
-$$
-f(y_j\mid y_{\setminus j},R=r)
-=f(y_j\mid y_{\setminus j}),
-\qquad r_j=0,
-\tag{1}
-$$
-
-where the conditional distributions are defined. Pooling over patterns in which $Y_j$ is observed also gives
-
-$$
-f(y_j\mid y_{\setminus j},R_j=1)
-=f(y_j\mid y_{\setminus j}).
-\tag{2}
-$$
-
-Equation (2) applies to the pooled set of rows with $Y_j$ observed; it need not hold separately within each pattern with $r_j=1$.
 
 ## References
 
