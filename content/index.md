@@ -8,7 +8,7 @@ A notebook for organizing study notes and exploring their connections.
 
 ## Notes
 
-- [[multiple-imputation|An Outline of Conventional Multiple Imputation under MAR]]
+- [[multiple-imputation|Multiple imputation]]
 - [[rubins-rules-justification|Justification of Rubin's Rules]]
 
 ## Explore the map
