@@ -7,7 +7,8 @@ A notebook for organizing study notes and exploring their connections.
 
 
 ## Misssing data analsis
-
+- [[missing-data-analysis|Missing Data Analysis]]
+- [[missing-data-mechanism|Missing Data Mechanism]]
 - [[multiple-imputation|Multiple imputation]]
 - [[mice|MICE]]
 - [[rubins-rules-justification|Justification of Rubin's Rules]]
