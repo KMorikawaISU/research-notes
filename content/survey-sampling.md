@@ -3,6 +3,7 @@ title: Survey Sampling
 description: A short example of estimating a finite population total.
 tags:
   - example
+unlisted: true
 ---
 
 **EXAMPLE — A short sample note.**
