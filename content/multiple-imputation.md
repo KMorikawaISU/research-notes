@@ -1,5 +1,5 @@
 ---
-title: "An Outline of Conventional Multiple Imputation under MAR"
+title: "Multiple Imputation"
 description: "A personal motivation for multiple imputation, parametric and plug-in procedures, Dirichlet process mixtures, and Rubin's rules under MAR."
 tags:
   - missing-data
