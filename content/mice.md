@@ -1,5 +1,5 @@
 ---
-title: "Multiple imputation by chained equations (MICE)"
+title: "MICE"
 description: "The MICE algorithm, its assumptions, and its relation to joint-model Bayesian imputation."
 tags:
   - missing-data
