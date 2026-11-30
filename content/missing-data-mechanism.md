@@ -1,0 +1,428 @@
+---
+title: Missing Data Mechanism
+description: MAR, completion-invariant missingness, CCMV, pattern-mixture restrictions, and self-censoring models, with their assumptions and relationships.
+tags:
+  - missing-data
+  - statistical-theory
+---
+
+## 0. Scope
+
+This note compares assumptions used to analyze incomplete multivariate data. The introductory page, [[missing-data-analysis|Missing Data Analysis]], concentrates on binary nonresponse. Here the pattern set may be nonmonotone.
+
+There are two separate questions: **which joint laws satisfy an assumption**, and **which complete-data quantities the observed data identify under that assumption**. Two mechanisms can generate the same observed distribution without being the same mechanism. The intersections below concern the original joint law of $(Y,R)$.
+
+## 1. Notation
+
+As in [[multiple-imputation|Multiple Imputation]], let
+
+$$
+Y=(Y_1,\ldots,Y_p),\qquad
+R\in\mathcal R\subseteq\{0,1\}^p,\qquad
+O_i=(R_i,Y_i^{(R_i)}).
+$$
+
+The components $Y^{(r)}$ and $Y^{(-r)}$ are observed and missing under the fixed pattern $r$. The symbol $-r$ labels complementary coordinates. Write $\mathbf1$ for the complete-case pattern, and distinguish
+
+$$
+\begin{aligned}
+q_r(y)&=P(R=r\mid Y=y),\\
+\pi_r(u)&=P(R=r\mid Y^{(r)}=u),\\
+\rho_r&=P(R=r).
+\end{aligned}
+$$
+
+Thus $q_r(y)$ is the selection probability, also denoted $g(r\mid y)$ in the introductory note, and
+
+$$
+\pi_r(Y^{(r)})=E\{q_r(Y)\mid Y^{(r)}\}.
+$$
+
+If $f$ is the complete-data density and $f^{(r)}$ its marginal on coordinates $r$, then
+
+$$
+f(y^{(r)},R=r)=f^{(r)}(y^{(r)})\pi_r(y^{(r)}).
+$$
+
+The left side is observed; its two factors need not be separately identified. In particular, $\pi_r$ is not automatically an estimable propensity score. The marginal $f^{(r)}$ is different from $f(y^{(r)}\mid R=r)$.
+
+All equalities hold almost surely on the relevant support. Densities may also be probability mass functions. Additional positivity conditions are stated where used. Fully observed covariates are addressed in Section 7.
+
+## 2. MCAR, MAR, and MNAR
+
+The patternwise definitions are
+
+$$
+\begin{array}{ll}
+\mathrm{MCAR}:&q_r(Y)=\rho_r\quad\text{for every }r,\\[2pt]
+\mathrm{MAR}:&q_r(Y)=\pi_r(Y^{(r)})\quad\text{for every }r.
+\end{array}
+$$
+
+MNAR means that MAR fails. Thus $\mathrm{MCAR}\subseteq\mathrm{MAR}$, whereas MNAR is the complement of MAR within the chosen class of joint laws.
+
+For a fixed pattern, MAR is equivalent to
+
+$$
+f\{y^{(-r)}\mid y^{(r)},R=r\}
+=f\{y^{(-r)}\mid y^{(r)}\},
+$$
+
+where the conditional laws are defined. The comparison is with the **full-population conditional distribution**. This differs from the complete-case comparison used by CCMV below.
+
+For likelihood inference, MAR is combined with parameter distinctness; Bayesian omission of the mechanism also uses a suitable prior factorization. These conditions concern ignorability, while identification is a separate requirement (Rubin, 1976).
+
+## 3. Completion-invariant missingness
+
+**CIM** imposes the single normalization identity
+
+$$
+\boxed{\sum_{r\in\mathcal R}\pi_r(Y^{(r)})=1.}
+$$
+
+Retain the observed entries and draw the missing entries from the conditional distribution under the true $f$. The resulting completed-data density is
+
+$$
+\begin{aligned}
+f_{\mathrm{comp}}(y)
+&=\sum_{r\in\mathcal R}
+f(y^{(r)},R=r)\,
+f(y^{(-r)}\mid y^{(r)})\\
+&=f(y)\sum_{r\in\mathcal R}\pi_r(y^{(r)}).
+\end{aligned}
+$$
+
+Hence CIM is exactly $f_{\mathrm{comp}}=f$. It preserves the distribution after pooling patterns; it need not give the true missing-value distribution within each pattern.
+
+MAR implies CIM by summation. Under CIM,
+
+$$
+f^{\mathrm{cp}}(y,r)=f(y)\pi_r(y^{(r)})
+$$
+
+defines an MAR counterpart with the same observed-data distribution and the same complete-data marginal. This supports inference for identified functionals of $f$; it does not assert that the actual mechanism $q_r$ is MAR or that its likelihood factorizes ignorably (Morikawa, Kano, and Sugasawa, 2026, Theorem 1).
+
+### 3.1. Binary nonresponse versus general monotone missingness
+
+If $\mathcal R=\{\mathbf1,r_0\}$, then
+
+$$
+\boxed{\mathrm{CIM}=\mathrm{MAR}.}
+$$
+
+This includes the introductory note's binary nonresponse setting. **Monotonicity alone is insufficient:** with three nested patterns $\{111,110,100\}$, CIM can hold under MNAR. See Appendix A.1 and A.4 and Morikawa, Kano, and Sugasawa (2026, Proposition 1).
+
+## 4. Complete-case missing value restriction
+
+The **CCMV** restriction is
+
+$$
+\boxed{
+f\{y^{(-r)}\mid y^{(r)},R=r\}
+=f\{y^{(-r)}\mid y^{(r)},R=\mathbf1\},
+\quad r\ne\mathbf1.
+}
+$$
+
+It borrows the distribution of the missing coordinates from complete cases with the same observed coordinates. It is a pattern-mixture identifying restriction (Little, 1993).
+
+Under complete-case positivity, Bayes' formula gives the equivalent selection-odds restriction
+
+$$
+\boxed{\frac{q_r(y)}{q_{\mathbf1}(y)}=O_r(y^{(r)}).}
+$$
+
+Consequently,
+
+$$
+q_{\mathbf1}(y)
+=\left\{1+\sum_{r\ne\mathbf1}O_r(y^{(r)})\right\}^{-1},
+\qquad
+q_r(y)=O_r(y^{(r)})q_{\mathbf1}(y).
+$$
+
+The denominator can involve coordinates missing under $r$. Thus CCMV permits MNAR, although it also includes MCAR laws. It is neither synonymous with MAR nor disjoint from it.
+
+### 4.1. Intersections with MAR and CIM
+
+For a finite pattern set containing $\mathbf1$, assume
+
+$$
+q_{\mathbf1}(Y)>0\quad P_Y\text{-almost surely}.
+$$
+
+Then the definitions imply
+
+$$
+\boxed{
+\mathrm{CCMV}\cap\mathrm{CIM}
+=\mathrm{CCMV}\cap\mathrm{MAR}.
+}
+$$
+
+Appendix A.2 proves this directly. No Cartesian-product support assumption is needed for this equality.
+
+To identify this intersection with MCAR, additional conditions are needed. One useful **bivariate** result assumes $Y=(Y_1,Y_2)$ and
+
+$$
+q_{11}(Y)>0,\qquad
+P(R=00)>0,\qquad
+P_{Y_1,Y_2}\sim P_{Y_1}\otimes P_{Y_2},
+$$
+
+where $\sim$ means mutual absolute continuity. Within this class,
+
+$$
+\boxed{
+\mathrm{CCMV}\cap\mathrm{CIM}
+=\mathrm{CCMV}\cap\mathrm{MAR}
+=\mathrm{MCAR}.
+}
+$$
+
+The support condition excludes deterministic or disconnected common information between the coordinates; it does **not** require independence. For densities, positivity almost everywhere on the product of the marginal supports is a familiar sufficient condition. Appendix A.3 gives the proof and an alternative without pattern $00$.
+
+The conclusion is not a dimension-free identity: even with positive probabilities for all patterns and full product support, the intersection can contain non-MCAR laws when $p\ge3$ (Appendix A.5).
+
+## 5. Pattern-mixture restrictions (PMR) and selection odds
+
+Here **PMR** denotes the pattern-mixture restriction associated with a regular pattern graph in Chen (2022). A regular graph has the complete-case pattern $\mathbf 1$ as its unique source; every edge $s\to r$ satisfies $s_j\ge r_j$ for all $j$, with at least one strict inequality. Write $\operatorname{pa}(r)$ for the parent patterns. PMR is
+
+$$
+\boxed{
+f\{y^{(-r)}\mid y^{(r)},R=r\}
+=f\{y^{(-r)}\mid y^{(r)},R\in\operatorname{pa}(r)\}.
+}
+$$
+
+The right side pools the parent patterns; it does not require equality with each parent separately. Under positivity $f(y^{(r)},R=r)>0$ on $\operatorname{supp}(Y^{(r)})$ for every $r$, PMR is equivalent to the selection-odds restriction
+
+$$
+\frac{q_r(y)}{\sum_{s\in\operatorname{pa}(r)}q_s(y)}
+=O_r(y^{(r)})
+=\frac{P\{R=r\mid Y^{(r)}=y^{(r)}\}}
+{P\{R\in\operatorname{pa}(r)\mid Y^{(r)}=y^{(r)}\}},
+\qquad r\ne\mathbf 1.
+$$
+
+Setting $\operatorname{pa}(r)=\{\mathbf 1\}$ for every incomplete pattern gives CCMV. Thus the family of PMR models, allowing the regular graph to vary, includes CCMV. For a fixed regular graph, PMR identifies the full joint distribution nonparametrically; Chen also develops weighted, regression-based, and multiply robust estimators. The selection-odds restriction does not generally imply likelihood ignorability.
+
+## 6. No self-censoring and self-censoring
+
+Here $Y_{-j}$ and $R_{-j}$ omit coordinate $j$; these subscripts differ from the pattern label $Y^{(-r)}$. The conditions below apply to each potentially missing variable.
+
+### 6.1. No self-censoring
+
+The **no self-censoring (NSC)**, or **itemwise conditionally independent nonresponse (ICIN)**, restriction is
+
+$$
+\boxed{R_j\perp Y_j\mid(Y_{-j},R_{-j}),\qquad j=1,\ldots,p.}
+$$
+
+The response indicator cannot depend on its own value after conditioning on the other values and response indicators. Those other values can themselves be missing, so NSC need not be MAR.
+
+Sadinle and Reiter (2017) study nonparametric identification under ICIN. Malinsky, Shpitser, and Tchetgen Tchetgen (2022) develop semiparametric inference under NSC. Their construction assumes $q_{\mathbf1}(Y)>\sigma>0$ and requires the relevant leave-one-out patterns: each variable must sometimes be the only missing variable. Full-support positivity $q_r(Y)>0$ for every pattern is a convenient stronger sufficient support condition.
+
+NSC and CCMV are distinct models in general. Neither “no self-censoring” nor “conditionally independent” means that ordinary MAR analysis is automatically justified.
+
+### 6.2. Self-censoring
+
+The **self-censoring (SC)** model of Li et al. (2023) assumes
+
+$$
+\boxed{R_j\perp Y_{-j}\mid(Y_j,R_{-j}),\qquad j=1,\ldots,p.}
+$$
+
+It allows dependence on the variable's own value and on other response indicators, while excluding conditional dependence on the other values. This is weaker than the self-masking condition
+
+$$
+R_j\perp(Y_{-j},R_{-j})\mid Y_j.
+$$
+
+SC alone does not establish identification. Li et al. require $q_r(y)>c>0$ for every allowed pattern on the full support, an upward-closed pattern set
+
+$$
+r\in\mathcal R,\quad r\le s
+\quad\Longrightarrow\quad s\in\mathcal R,
+$$
+
+and a complete-case **completeness** condition: for each $j$ and square-integrable $a$,
+
+$$
+\boxed{
+E\{a(Y_j)\mid Y_{-j},R=\mathbf1\}=0
+\quad\Longrightarrow\quad
+a(Y_j)=0\ \text{a.s.}
+}
+$$
+
+Completeness makes a conditional-expectation operator injective; it is stronger than requiring nonzero correlation. These support conditions need not hold for a general monotone-dropout pattern set.
+
+For these NSC and SC semiparametric procedures, published double-robustness results retain a correctly specified odds-ratio component in addition to one of the baseline models. Their guarantees should not be replaced by an unqualified MAR-style “either propensity or regression is correct.”
+
+SC and NSC are not logical complements. Both allow MCAR as a special case, and “censoring” here refers to item nonresponse, not survival-time right censoring.
+
+## 7. Fully observed covariates and the nonresponse special case
+
+If a vector $X$ is always observed, apply the relevant restrictions conditional on $X$. In this extension $Y$ denotes the potentially missing variables, and the observed row is $(X,R,Y^{(R)})$. For example,
+
+$$
+\begin{array}{ll}
+\mathrm{NSC}:&R_j\perp Y_j\mid(X,Y_{-j},R_{-j}),\\[2pt]
+\mathrm{SC}:&R_j\perp Y_{-j}\mid(X,Y_j,R_{-j}).
+\end{array}
+$$
+
+The SC completeness condition is likewise imposed for almost every fixed $X=x$.
+
+With only one potentially missing outcome $Z$ and response indicator $D$, assume $0<P(D=1\mid X)<1$ on the covariate strata under consideration. Then:
+
+- MAR, CIM, and CCMV all reduce to $D\perp Z\mid X$.
+- NSC also reduces to this MAR condition.
+- The SC conditional-independence statement is vacuous; it does not identify an MNAR outcome distribution.
+
+These are direct specializations of the definitions. For multiple missing variables, none of these collapses should be assumed.
+
+Likewise, applying the bivariate intersection result separately at each $X=x$ gives
+
+$$
+R\perp(Y_1,Y_2)\mid X.
+$$
+
+The response pattern may still depend on $X$. This is not unconditional MCAR for the full vector $(X,Y_1,Y_2)$.
+
+## 8. Relationships to remember
+
+![Relationships among CIM, MAR, MNAR, CCMV, and MCAR](assets/missingness_set_relationships.png)
+
+*Schematic under the bivariate conditions in Section 4.1: $\mathrm{CCMV}\cap\mathrm{CIM}=\mathrm{CCMV}\cap\mathrm{MAR}=\mathrm{MCAR}$. MNAR is the region outside MAR.*
+
+| Relationship | Scope |
+| --- | --- |
+| $\mathrm{MCAR}\subseteq\mathrm{MAR}\subseteq\mathrm{CIM}$ | General pattern sets; strictness depends on the setting. |
+| $\mathrm{CIM}=\mathrm{MAR}$ | Complete case plus exactly one incomplete pattern. |
+| $\mathrm{CCMV}\cap\mathrm{CIM}=\mathrm{CCMV}\cap\mathrm{MAR}$ | Complete-case positivity. |
+| The preceding intersection equals MCAR | Additional bivariate conditions in Section 4.1. |
+| $\mathrm{CCMV}\subseteq\mathrm{PMR}$ | PMR denotes the family over regular graphs; CCMV uses the complete case as the sole parent of every other pattern. |
+| SC and NSC allow MNAR | Different itemwise restrictions, with their own identification conditions. |
+
+The general MAR/CIM classes and the family of PMR models have no general inclusion relationship. These statements compare assumptions on joint laws; observed-data equivalence is a different question.
+
+## Appendix A. Short derivations
+
+### A.1. CIM and MAR for binary nonresponse
+
+Write $q_r(y)=P(R=r\mid Y=y)$, $\pi_r(y^{(r)})=P(R=r\mid Y^{(r)}=y^{(r)})$, and $\rho_r=P(R=r)$. All equalities below hold almost surely. If $\mathcal R=\{\mathbf1,r_0\}$, then $\pi_{\mathbf1}(Y)=q_{\mathbf1}(Y)$. Hence CIM gives
+
+$$
+q_{r_0}(Y)=1-q_{\mathbf1}(Y)
+=1-\pi_{\mathbf1}(Y)
+=\pi_{r_0}(Y^{(r_0)}),
+$$
+
+which is MAR. The converse follows by summing the MAR identities. The complete pattern is essential to this two-pattern argument.
+
+### A.2. The intersection of CCMV and CIM
+
+Assume $s(Y):=q_{\mathbf1}(Y)>0$. CCMV is equivalent to
+
+$$
+q_r(Y)=a_r(Y^{(r)})s(Y),\qquad r\ne\mathbf1,
+$$
+
+for finite nonnegative functions $a_r$. Put $m_r=E\{s(Y)\mid Y^{(r)}\}$, so $\pi_r=a_rm_r$. Subtracting $\sum_rq_r=1$ from the CIM identity gives
+
+$$
+\sum_{r\ne\mathbf1}a_r(m_r-s)=0.
+$$
+
+Multiplication by $s$ and conditional expectation yield
+
+$$
+\begin{aligned}
+0
+&=\sum_{r\ne\mathbf1}E\{a_rs(m_r-s)\}\\
+&=-\sum_{r\ne\mathbf1}E\left[a_r\operatorname{Var}\{s(Y)\mid Y^{(r)}\}\right]\\
+&=-\sum_{r\ne\mathbf1}E\{a_r(s-m_r)^2\}.
+\end{aligned}
+$$
+
+Integrability follows from $a_rs^2=q_rs\le1$ and $a_rm_r^2=\pi_rm_r\le1$; no inverse-probability moment assumption is needed. Every nonnegative summand vanishes, so $a_rs=a_rm_r$, or $q_r=\pi_r$. Thus CCMV and CIM imply MAR. Since MAR implies CIM,
+
+$$
+\mathrm{CCMV}\cap\mathrm{CIM}
+=\mathrm{CCMV}\cap\mathrm{MAR}.
+$$
+
+This is a direct derivation from the definitions, under complete-case positivity.
+
+### A.3. When the bivariate intersection reduces to MCAR
+
+Let $p=2$, allow patterns $11,10,01,00$, and assume
+
+$$
+q_{11}(Y)>0,\qquad \rho_{00}>0,\qquad
+P_{Y_1,Y_2}\sim P_{Y_1}\otimes P_{Y_2},
+$$
+
+where $\sim$ denotes mutual absolute continuity. Under CCMV and MAR, $q_{00}=\rho_{00}>0$, while CCMV makes $q_{00}/q_{11}$ constant because pattern $00$ observes no variables. Therefore $q_{11}=c$ is constant. Normalization becomes
+
+$$
+q_{10}(Y_1)+q_{01}(Y_2)=1-c-\rho_{00}.
+$$
+
+Mutual absolute continuity transfers this identity to the product measure. Fubini's theorem then makes both functions constant. All pattern probabilities are constant, proving MCAR. Together with A.2,
+
+$$
+\mathrm{CCMV}\cap\mathrm{CIM}
+=\mathrm{CCMV}\cap\mathrm{MAR}
+=\mathrm{MCAR}
+$$
+
+within this class. The support assumption does not require independence. Alternatively, without pattern $00$, positivity of $q_{10}$ and $q_{01}$ makes $q_{11}$ measurable in each coordinate separately, giving the same conclusion. Conditional versions given always-observed $X$ yield $R\perp(Y_1,Y_2)\mid X$, not unconditional MCAR.
+
+### A.4. Monotone missingness need not make CIM equivalent to MAR
+
+For $\mathcal R=\{111,110,100\}$, take positive constants $c_r$ summing to one and a bounded nonzero function $H(Y)$ satisfying
+
+$$
+|H(Y)|\le1,\qquad E\{H(Y)\mid Y_1,Y_2\}=0.
+$$
+
+For $0<\varepsilon<\min(c_{110},c_{100})$, define
+
+$$
+\begin{aligned}
+q_{111}(Y)&=c_{111},\\
+q_{110}(Y)&=c_{110}+\varepsilon H(Y),\\
+q_{100}(Y)&=c_{100}-\varepsilon H(Y).
+\end{aligned}
+$$
+
+Conditional expectation and the tower property give $\pi_r=c_r$ for every pattern, so CIM holds. However, $q_{110}$ is not measurable in $(Y_1,Y_2)$, so MAR fails. This is the construction in Proposition 1 of Morikawa, Kano and Sugasawa (2026).
+
+### A.5. The MCAR conclusion does not extend to arbitrary dimension
+
+For $p=3$, choose positive constants $c_r$ over all eight patterns, summing to one. For bounded nonconstant $h(Y_1)$ and sufficiently small $\varepsilon>0$, set
+
+$$
+q_{110}=c_{110}+\varepsilon h(Y_1),\qquad
+q_{100}=c_{100}-\varepsilon h(Y_1),
+$$
+
+and $q_r=c_r$ otherwise. Each probability depends only on observed coordinates, so MAR holds. Since $q_{111}$ is constant, every odds ratio $q_r/q_{111}$ also depends only on observed coordinates, proving CCMV. Yet the mechanism is not MCAR. This construction permits full product support and positivity of every pattern.
+
+## References
+
+- Chen, Y.-C. (2022). Pattern graphs: A graphical approach to nonmonotone missing data. *The Annals of Statistics*, **50**(1), 129–146. [https://doi.org/10.1214/21-AOS2094](https://doi.org/10.1214/21-AOS2094). Section 2, especially Theorem 4 and Example 4.
+- Li, Y., Miao, W., Shpitser, I., and Tchetgen Tchetgen, E. J. (2023). A self-censoring model for multivariate nonignorable nonmonotone missing data. *Biometrics*, **79**(4), 3203–3214. [https://doi.org/10.1111/biom.13916](https://doi.org/10.1111/biom.13916). Assumptions 1–2 and Theorem 2.
+- Little, R. J. A. (1993). Pattern-mixture models for multivariate incomplete data. *Journal of the American Statistical Association*, **88**(421), 125–134. [https://doi.org/10.1080/01621459.1993.10594302](https://doi.org/10.1080/01621459.1993.10594302).
+- Malinsky, D., Shpitser, I., and Tchetgen Tchetgen, E. J. (2022). Semiparametric inference for nonmonotone missing-not-at-random data: The no self-censoring model. *Journal of the American Statistical Association*, **117**(539), 1415–1423. [https://doi.org/10.1080/01621459.2020.1862669](https://doi.org/10.1080/01621459.2020.1862669). [Corrected author manuscript](https://arxiv.org/abs/1909.01848).
+- Morikawa, K., Kano, Y., and Sugasawa, S. (2026). On ignorability beyond missing at random: Completion-invariant missingness for nonmonotone missing data. *arXiv preprint*, arXiv:2611.16278. [https://arxiv.org/abs/2611.16278](https://arxiv.org/abs/2611.16278). Section 2, Proposition 1, and Theorem 1.
+- Rubin, D. B. (1976). Inference and missing data. *Biometrika*, **63**(3), 581–592. [https://doi.org/10.1093/biomet/63.3.581](https://doi.org/10.1093/biomet/63.3.581).
+- Sadinle, M., and Reiter, J. P. (2017). Itemwise conditionally independent nonresponse modelling for incomplete multivariate data. *Biometrika*, **104**(1), 207–220. [https://doi.org/10.1093/biomet/asw063](https://doi.org/10.1093/biomet/asw063).
+
+## Related Notes
+
+- [[missing-data-analysis|Missing Data Analysis]]
+- [[multiple-imputation|Multiple Imputation]]
