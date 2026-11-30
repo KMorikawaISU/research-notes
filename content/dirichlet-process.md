@@ -1,5 +1,5 @@
 ---
-title: "The Dirichlet Process: A Study Note"
+title: "Dirichlet Process"
 description: "Definitions, posterior updating, stick-breaking, clustering, and the connection between Dirichlet process mixtures and multiple imputation."
 tags:
   - bayesian-nonparametrics
