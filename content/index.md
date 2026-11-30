@@ -6,9 +6,10 @@ description: Connected study notes in statistics and mathematics.
 A notebook for organizing study notes and exploring their connections.
 
 
-## Notes
+## Misssing data analsis
 
 - [[multiple-imputation|Multiple imputation]]
+- [[mice|MICE]]
 - [[rubins-rules-justification|Justification of Rubin's Rules]]
 
 ## Explore the map
