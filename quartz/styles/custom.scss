@@ -223,3 +223,23 @@
     min-height: 320px;
   }
 }
+
+
+@media screen and (min-width: 1200px) {
+  .page {
+    max-width: 100% !important;
+  }
+
+  .page > #quartz-body {
+    grid-template-columns: 220px minmax(0, 1fr) 320px !important;
+  }
+
+  .page > #quartz-body > .center {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .center > article {
+    max-width: none !important;
+  }
+}
