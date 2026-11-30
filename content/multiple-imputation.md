@@ -1,54 +1,122 @@
 ---
-title: "Multiple Imputation Under MAR"
-description: "Parametric and Dirichlet process mixture imputation, Rubin's rules, and an R and Stan numerical example."
+title: "An Outline of Conventional Multiple Imputation under MAR"
+description: "A personal motivation for multiple imputation, parametric and plug-in procedures, Dirichlet process mixtures, and Rubin's rules under MAR."
 tags:
   - missing-data
   - multiple-imputation
   - bayesian-inference
 ---
 
+## Step 0. Why I became interested in multiple imputation
+
+I used to have little interest in multiple imputation (MI). If the estimand is already specified, such as a mean or a regression coefficient, I would prefer to choose an estimator suited to that target, for example a doubly robust estimator when appropriate. Estimating an entire distribution just to estimate one particular functional seemed wasteful to me.
+
+Meeting Michael Daniels at a research workshop in Oklahoma, and subsequently reading his textbook with Linero and Roy (2024), made me interested in MI. For statistical users who are less familiar with semiparametric methods, there is clear value in receiving multiple completed datasets that they can analyze using familiar methods, without having to specify a single estimand before imputation.
+
+I also want to make the observation pattern visible in the notation. Although the usual notation for the observed and missing portions is easy to read, it does not explicitly show which coordinates are observed. For a single observation $Y$, I write $Y^{(R)}$ for the observed components under its pattern $R$, and $Y^{(-R)}$ for the missing components. The symbol $-R$ labels the complementary coordinates; it is not numerical negation.
+
 ## 1. Setup
 
-Let $Y=(Y_1,\ldots,Y_n)$ consist of independent $p$-dimensional observations with density $f$. Let $R$ record which entries are observed, and write $Y=(Y_{\mathrm{obs}},Y_{\mathrm{mis}})$. We assume **missing at random (MAR)**: for each missingness pattern $r$,
+Following the observation-pattern notation in Morikawa, Kano, and Sugasawa (2026, Section 2), let $Y\in\mathbb R^p$ be a generic observation with density $f$, and let
 
 $$
-g_\psi(r\mid Y)=g_\psi\{r\mid Y_{\mathrm{obs}}(r)\},
+R\in\mathcal R\subseteq\{0,1\}^p
 $$
 
-where $g_\psi$ is the missingness mechanism. Assume also that the parameters of $f$ and $g_\psi$ are distinct and have independent priors. The mechanism can then be omitted from Bayesian inference for $f$ (Rubin, 1976). Let $Q=Q(f)$ be an identifiable scalar estimand, such as a mean, regression coefficient, or contrast.
+be its random observation pattern. Its $j$th coordinate equals one if variable $j$ is observed and zero otherwise. For each fixed $r\in\mathcal R$ and $y\in\mathbb R^p$, define
+
+$$
+y^{(r)}=(y_j:r_j=1),\qquad
+y^{(-r)}=(y_j:r_j=0),\qquad
+|r|=\sum_{j=1}^p r_j.
+$$
+
+For independent copies $(Y_i,R_i)$, $i=1,\ldots,n$, write $Y_i=(Y_{i1},\ldots,Y_{ip})$, $R_i=(R_{i1},\ldots,R_{ip})$, and
+
+$$
+O_i=(R_i,Y_i^{(R_i)}),\qquad
+\mathcal O_n=\{O_i:i=1,\ldots,n\},\qquad
+\mathcal Y_n=(Y_1,\ldots,Y_n).
+$$
+
+Thus $R_i$ is the $p$-dimensional pattern for observation $i$, $\mathcal O_n$ is the observed sample, and $\mathcal Y_n$ is the complete sample.
+
+We assume **missing at random (MAR)**: for each fixed $r\in\mathcal R$,
+
+$$
+g_\psi(r\mid y)=g_\psi\{r\mid y^{(r)}\}
+\quad\text{for }f\text{-almost every }y,
+$$
+
+where $g_\psi$ is the missingness mechanism. Assume also that the parameters of $f$ and $g_\psi$ are distinct and have independent priors. The mechanism can then be omitted from Bayesian inference for $f$ (Rubin, 1976). For each subsequent analysis, let $Q=Q(f)$ be a scalar estimand identifiable from the observed-data distribution, such as a mean, regression coefficient, or contrast.
 
 ## 2. Parametric imputation
 
-First suppose $f=f_\theta$, with prior $p(\theta)$. The observed-data posterior is
+### 2.1. Posterior-predictive imputation
+
+First suppose $f=f_\theta$, with prior $p(\theta)$. Fix $r\in\mathcal R$. Its observed-coordinate marginal is
 
 $$
-p(\theta\mid Y_{\mathrm{obs}})
-\propto p(\theta)
-\prod_{i=1}^n
-\int f_\theta(Y_{i,\mathrm{obs}},y_{i,\mathrm{mis}})
-\,dy_{i,\mathrm{mis}}.
+f_\theta^{(r)}(x)
+=\int_{\mathbb R^{p-|r|}} f_\theta(x,z)\,\mathrm d z,
+\qquad x\in\mathbb R^{|r|}.
 $$
 
-For $m=1,\ldots,M$, independently generate
+Here $f_\theta(x,z)$ places $x$ and $z$ in the coordinates selected by $r$ and its complement, respectively. The integration variable $z$ has fixed dimension $p-|r|$. The marginal $f_\theta^{(r)}$ is distinct from the density conditional on $R=r$.
+
+The log likelihood for $\theta$, omitting the ignorable missingness mechanism, is
 
 $$
-\theta^{(m)}\sim p(\theta\mid Y_{\mathrm{obs}}),
-\qquad
-Y_{i,\mathrm{mis}}^{(m)}
-\sim f_{\theta^{(m)}}(\,\cdot\mid Y_{i,\mathrm{obs}}),
-\quad i=1,\ldots,n.
+\ell_n(\theta)
+=\sum_{i=1}^n\sum_{r\in\mathcal R}
+\mathbb I(R_i=r)\log f_\theta^{(r)}\{Y_i^{(r)}\}.
 $$
 
-The same parameter draw is used for all observations in completed dataset $Y^{(m)}=(Y_{\mathrm{obs}},Y_{\mathrm{mis}}^{(m)})$. For example, a multivariate normal model with $\theta=(\mu,\Sigma)$ yields conditional-normal imputations.
+Only the realized pattern contributes for each observation. The observed-data posterior is therefore
 
-Drawing both $\theta^{(m)}$ and the missing values propagates uncertainty about the fitted distribution and the unobserved entries. Keeping $\theta=\widehat\theta$ fixed generally omits the former and does not justify ordinary Rubin pooling (Rubin, 1987; Murray, 2018).
+$$
+p(\theta\mid\mathcal O_n)
+\propto p(\theta)\exp\{\ell_n(\theta)\}.
+$$
+
+For each imputation $m=1,\ldots,M$, independently draw
+
+$$
+\theta^{[m]}\sim p(\theta\mid\mathcal O_n).
+$$
+
+Then, for each fixed $r\in\mathcal R$ and each $i$ with $R_i=r$, draw
+
+$$
+Y_i^{(-r)[m]}
+\sim f_{\theta^{[m]}}\{\,\cdot\mid Y_i^{(r)}\},
+\qquad i\text{ such that }R_i=r.
+$$
+
+For this fixed pattern, the conditional density is $f_\theta(z\mid x)=f_\theta(x,z)/f_\theta^{(r)}(x)$. The notation $Y_i^{(-r)[m]}$ separates the missing-coordinate label $(-r)$ from the imputation index $[m]$. Keep $Y_i^{(r)}$ unchanged and insert the draws in their original positions to form $Y_i^{[m]}$. The completed sample is $\mathcal Y_n^{[m]}=(Y_1^{[m]},\ldots,Y_n^{[m]})$. Use the same $\theta^{[m]}$ for every observation in this sample. For example, a multivariate normal model with $\theta=(\mu,\Sigma)$ yields conditional-normal imputations.
+
+Drawing both the parameter and the missing values propagates uncertainty about the fitted distribution and the unobserved entries (Rubin, 1987; Murray, 2018).
+
+### 2.2. A plug-in alternative
+
+Instead of drawing a new parameter, one may estimate $\theta$ once from $\mathcal O_n$ and hold this estimate $\widehat\theta$ fixed across imputations. For each fixed $r\in\mathcal R$,
+
+$$
+Y_i^{(-r)[m]}
+\sim f_{\widehat\theta}\{\,\cdot\mid Y_i^{(r)}\},
+\qquad i\text{ such that }R_i=r,\quad m=1,\ldots,M.
+$$
+
+The missing values are still sampled independently conditional on the observed data and $\widehat\theta$. When $\widehat\theta$ is the observed-data maximum likelihood estimate, this is called **maximum likelihood multiple imputation**. Wang and Robins (1998) develop large-sample theory for parametric MI procedures including this approach.
+
+Plug-in MI requires a variance estimator appropriate to its imputation scheme; the usual Rubin variance formula cannot generally be used unchanged. Robins and Wang (2000) develop alternative variance theory, and von Hippel and Bartlett (2021) give practical variance estimators for maximum likelihood MI.
 
 ## 3. Bayesian nonparametric imputation
 
 For continuous observations, a **Dirichlet process mixture (DPM)** replaces a single parametric density by
 
 $$
-f_G(y)=\int \varphi_p(y;\mu,\Sigma)\,dG(\mu,\Sigma),
+f_G(y)=\int \varphi_p(y;\mu,\Sigma)\,\mathrm dG(\mu,\Sigma),
 \qquad G\sim\operatorname{DP}(a,G_0),
 $$
 
@@ -61,22 +129,33 @@ $$
 
 The mixture can represent skewness and multiple modes despite using Gaussian components (Escobar and West, 1995). Daniels, Linero, and Roy (2024, Chapter 6, especially Section 6.3.2) discuss DPMs in missing-data problems.
 
-Under the same ignorability assumptions, replace the parametric draws by
+Under the same ignorability assumptions, draw
 
 $$
-G^{(m)}\sim\Pi(\,\cdot\mid Y_{\mathrm{obs}}),
-\qquad
-Y_{i,\mathrm{mis}}^{(m)}
-\sim f_{G^{(m)}}(\,\cdot\mid Y_{i,\mathrm{obs}}),
+G^{[m]}\sim\Pi(\,\cdot\mid\mathcal O_n),
 $$
 
-where $\Pi(\,\cdot\mid Y_{\mathrm{obs}})$ is the posterior distribution of $G$. Use one shared $G^{(m)}$ per completed dataset. Conditional component probabilities are proportional to $w_k\varphi_{k,\mathrm{obs}}(Y_{i,\mathrm{obs}})$, where $\varphi_{k,\mathrm{obs}}$ is the observed-coordinate marginal of component $k$; missing entries are then drawn from that component's conditional normal distribution.
+where $\Pi(\,\cdot\mid\mathcal O_n)$ is the posterior distribution of $G$. For each fixed $r\in\mathcal R$, generate
 
-Thus imputation conditions on the observed entries rather than using the marginal mixture. Posterior computation can alternate updates of mixture parameters, allocations, and missing values. Suitable kernels or extensions are required for categorical or mixed data. These simulation descriptions idealize independent posterior draws; MCMC error and autocorrelation must be controlled in practice.
+$$
+Y_i^{(-r)[m]}
+\sim f_{G^{[m]}}\{\,\cdot\mid Y_i^{(r)}\},
+\qquad i\text{ such that }R_i=r.
+$$
+
+Use one shared $G^{[m]}$ per completed sample. For a fixed mixture draw and pattern $r$, let $\varphi_k^{(r)}$ denote the marginal density of component $k$ on the coordinates selected by $r$. If $K$ is the mixture-component label, then
+
+$$
+\Pr(K=k\mid Y^{(r)}=x,G)
+=\frac{w_k\varphi_k^{(r)}(x)}
+{\sum_{\ell=1}^{\infty}w_\ell\varphi_\ell^{(r)}(x)}.
+$$
+
+After selecting a component, draw the missing coordinates from its conditional normal distribution. Imputation therefore uses the mixture conditional on the observed coordinates. Suitable kernels or extensions are needed for categorical or mixed data. The descriptions above idealize independent posterior draws; MCMC error and autocorrelation must be controlled in practice.
 
 ## 4. Rubin's rules
 
-Analyze each completed dataset using the same complete-data procedure. Let $\widehat Q_m$ estimate $Q$ and let $U_m$ estimate the variance of $\widehat Q_m$ (the squared standard error). For $M\geq2$, define
+For the posterior-predictive procedures above, analyze each $\mathcal Y_n^{[m]}$ using the same complete-data procedure. Let $\widehat Q_m$ estimate $Q$ and let $U_m$ estimate its complete-data sampling variance. For $M\geq2$, define
 
 $$
 \overline Q=\frac{1}{M}\sum_{m=1}^M\widehat Q_m,
@@ -98,134 +177,45 @@ $$
 \nu=(M-1)\left\{1+\frac{\overline U}{(1+1/M)B}\right\}^{2},
 $$
 
-where $t_{\nu,1-\gamma/2}$ is a Student-$t$ quantile and $\nu\to\infty$ as $B\to0$. When complete-data degrees of freedom are limited, the Barnard–Rubin adjustment is preferable (Rubin, 1987; Barnard and Rubin, 1999).
+where $t_{\nu,1-\gamma/2}$ is a Student-$t$ quantile and $\nu\to\infty$ as $B\to0$. When complete-data degrees of freedom are limited, the Barnard–Rubin adjustment accounts for them (Rubin, 1987; Barnard and Rubin, 1999). These formulas concern posterior-predictive MI; Section 2.2 describes the separate variance-estimation issue for plug-in MI.
 
-## 5. Why the rules work, and when they are valid
+## 5. The variance decomposition behind Rubin's rules
 
-A useful sufficient framework places imputation and analysis in one coherent Bayesian model, with
-
-$$
-\widehat Q(Y)\approx E(Q\mid Y),
-\qquad U(Y)\approx\operatorname{Var}(Q\mid Y).
-$$
-
-The law of total posterior variance gives
+Suppose imputation and analysis share a coherent Bayesian model, with
 
 $$
-\begin{aligned}
-\operatorname{Var}(Q\mid Y_{\mathrm{obs}})
-={}&E\!\left\{\operatorname{Var}(Q\mid Y)\mid Y_{\mathrm{obs}}\right\}\\
-&+\operatorname{Var}\!\left\{E(Q\mid Y)\mid Y_{\mathrm{obs}}\right\}.
-\end{aligned}
+\widehat Q(\mathcal Y_n)\approx E(Q\mid\mathcal Y_n),
+\qquad U(\mathcal Y_n)\approx\operatorname{Var}(Q\mid\mathcal Y_n).
 $$
 
-The two terms are estimated by $\overline U$ and $B$. Averaging only $M$ independent imputations introduces additional Monte Carlo variance, estimated by $B/M$, giving $T$ for inference based on the finite-$M$ pooled estimator. Thus $B$ captures missing-data uncertainty, whereas $B/M$ is the extra cost of finitely many imputations; increasing $M$ does not remove $B$ (Bartlett and Hughes, 2020, Section 2.2).
-
-This is a **Bayesian justification**, not by itself a proof of repeated-sampling confidence coverage. Under the MAR and prior assumptions above, a standard sufficient route to approximately valid frequentist inference requires:
-
-- **A suitable statistical model:** the model is correctly specified for the inference in question, the target is identifiable, and the relevant posterior uncertainty is calibrated to sampling uncertainty.
-- **Proper imputation for the target and analysis:** imputations are proper in Rubin's sense, including propagation of both model-fitting and missing-value uncertainty; properness is relative to the estimand and response mechanism.
-- **Congeniality:** a common Bayesian model reproduces the imputer's predictive distribution and the analyst's complete-data posterior moments, at least asymptotically (Meng, 1994).
-- **Valid complete-data inference:** $\widehat Q$ and $U$ support valid inference with fully observed data, with the regularity and approximate normality needed for the displayed interval (Murray, 2018).
-
-These are sufficient conditions, rather than a claim that every form of uncongeniality causes failure. A flexible DPM does **not** automatically establish congeniality or frequentist calibration for an arbitrary subsequent analysis. MAR alone is also insufficient to justify Rubin's rules.
-
-
-## 6. A small numerical example in R and Stan
-
-### Design
-
-For each observation, write $Y_i=(Y_{i1},Y_{i2},Y_{i3})^\top$. Generate one dataset of $n=400$ observations from each of
+Under ignorability, the law of total posterior variance gives
 
 $$
 \begin{aligned}
-f_{\mathrm{N}}&=N_3(-0.1\mathbf{1},C),\\
-f_{\mathrm{mix}}&=0.7N_3(-\mathbf{1},S)+0.3N_3(2\mathbf{1},S),
+\operatorname{Var}(Q\mid\mathcal O_n)
+={}&E\!\left\{\operatorname{Var}(Q\mid\mathcal Y_n)\mid\mathcal O_n\right\}\\
+&+\operatorname{Var}\!\left\{E(Q\mid\mathcal Y_n)\mid\mathcal O_n\right\}.
 \end{aligned}
 $$
 
-where $\mathbf{1}$ is the three-dimensional vector of ones and
+The two terms are estimated by $\overline U$ and $B$. Averaging only $M$ independent imputations adds Monte Carlo variance $B/M$, which explains the expression $T=\overline U+(1+1/M)B$ for inference based on the finite-$M$ pooled estimator. Increasing $M$ removes this extra Monte Carlo error, but not the uncertainty represented by $B$ (Rubin, 1987).
 
-$$
-S=
-\begin{pmatrix}
-1&0.5&0.3\\
-0.5&1&0.4\\
-0.3&0.4&1
-\end{pmatrix},
-\qquad
-C=S+1.89\mathbf{1}\mathbf{1}^{\top}.
-$$
-
-The two distributions therefore have the same mean and covariance but different shapes. Delete each entry independently with probability $0.3$, independently of $Y$ (**MCAR**). Both imputation models receive the same incomplete dataset within each scenario.
-
-The targets are $E(Y_3)$, $P(Y_3>2)$, and $\beta_1$, the coefficient of $Y_1$ in the population least-squares projection of $Y_3$ on $(1,Y_1,Y_2)$. In each completed dataset, use the sample mean, the indicator mean, and OLS, respectively. Their variance estimates are the sample variance divided by $n$, $\widehat p(1-\widehat p)/(n-1)$, and the HC1 sandwich variance. Under the mixture, the projection need not equal the true conditional mean function.
-
-### Implementation
-
-The reported computations use **R 4.5.0 and Stan (CmdStan 2.40.0)**. R generates the data and combines the analyses; Stan samples the model posterior with NUTS. The missing entries are integrated out of the observed-data likelihood. DPM component labels are also marginalized, and conditional completed datasets are drawn in Stan's generated-quantities block (Stan Development Team).
-
-For the single Gaussian and for each mixture component, the priors are
-
-$$
-\mu_j\sim N(0,3^2),\qquad
-\log\sigma_j\sim N(0,0.5^2),\qquad
-\Omega\sim\operatorname{LKJ}(2),
-$$
-
-independently, where $\Omega$ is a correlation matrix and the covariance is $\operatorname{diag}(\sigma)\Omega\operatorname{diag}(\sigma)$. The DPM uses concentration $a=1$ and a stick-breaking truncation at $K=10$, with the tenth component receiving the residual mass (Ishwaran and James, 2001).
-
-Each fit uses four chains, each with 500 warmup and 500 post-warmup iterations. Select $M=30$ completed datasets spaced across the chains and apply Rubin's rules with the Barnard–Rubin degrees-of-freedom adjustment. The root random seed is 20261130.
-
-### Results
-
-**True distribution: multivariate normal.**
-
-| Target | Truth | Imputation | Estimate | SE | 95% interval |
-|---|---:|---|---:|---:|---|
-| $E(Y_3)$ | -0.1000 | MVN | -0.2190 | 0.0859 | [-0.3878, -0.0501] |
-| $E(Y_3)$ | -0.1000 | DPM | -0.1986 | 0.0910 | [-0.3778, -0.0195] |
-| $\beta_1$ | 0.3242 | MVN | 0.2871 | 0.0764 | [0.1350, 0.4393] |
-| $\beta_1$ | 0.3242 | DPM | 0.2820 | 0.1057 | [0.0694, 0.4945] |
-| $P(Y_3>2)$ | 0.1084 | MVN | 0.0889 | 0.0155 | [0.0584, 0.1194] |
-| $P(Y_3>2)$ | 0.1084 | DPM | 0.0917 | 0.0166 | [0.0591, 0.1244] |
-
-**True distribution: mixture of normals.**
-
-| Target | Truth | Imputation | Estimate | SE | 95% interval |
-|---|---:|---|---:|---:|---|
-| $E(Y_3)$ | -0.1000 | MVN | -0.1758 | 0.0918 | [-0.3565, 0.0049] |
-| $E(Y_3)$ | -0.1000 | DPM | -0.1412 | 0.0888 | [-0.3159, 0.0335] |
-| $\beta_1$ | 0.3242 | MVN | 0.3747 | 0.0703 | [0.2340, 0.5153] |
-| $\beta_1$ | 0.3242 | DPM | 0.3987 | 0.0761 | [0.2463, 0.5511] |
-| $P(Y_3>2)$ | 0.1509 | MVN | 0.1353 | 0.0193 | [0.0973, 0.1732] |
-| $P(Y_3>2)$ | 0.1509 | DPM | 0.1502 | 0.0204 | [0.1098, 0.1905] |
-
-For the mixture dataset, the tail-probability estimate is 0.1353 under MVN imputation and 0.1502 under DPM imputation, compared with the true value 0.1509. The DPM regression-coefficient intervals are wider in both datasets, and its slope estimate is not closer to the truth in this realization.
-
-These are **one-dataset illustrations**, not estimates of repeated-sampling bias or coverage. They demonstrate the complete impute–analyze–pool calculation; they do not establish the validity conditions in Section 5.
-
-### Diagnostics and reproducibility
-
-For the label-invariant model quantities $E_f(Y_3)$, $\operatorname{Var}_f(Y_3)$, $\operatorname{Cov}_f(Y_1,Y_2)$, $P_f(Y_3>2)$, and $\beta_1$, the maximum $\widehat R$ over all four fits was 1.004 and the minimum bulk effective sample size was 811.6. There were no divergences or maximum-treedepth hits across the 16 chains. The 95th percentiles of the DPM's final stick weight were 0.000224 for the Gaussian dataset and 0.000304 for the mixture dataset. The DPM remains an explicitly truncated approximation.
-
-[Download the R and Stan code, data, numerical results, and diagnostics](mi-stan-experiment.zip). The R driver also supports multiple independent dataset replications for a larger simulation.
-
+The exact identities, a frequentist justification under explicit assumptions, and the derivation of the approximate degrees of freedom are given separately in [[rubins-rules-justification|Justification of Rubin's Rules]].
 
 ## References
 
 - Barnard, J., and Rubin, D. B. (1999). Small-sample degrees of freedom with multiple imputation. *Biometrika*, **86**(4), 948–955. [https://doi.org/10.1093/biomet/86.4.948](https://doi.org/10.1093/biomet/86.4.948).
-- Bartlett, J. W., and Hughes, R. A. (2020). Bootstrap inference for multiple imputation under uncongeniality and misspecification. *Statistical Methods in Medical Research*, **29**(12), 3533–3546. [https://doi.org/10.1177/0962280220932189](https://doi.org/10.1177/0962280220932189).
 - Daniels, M. J., Linero, A., and Roy, J. (2024). *Bayesian Nonparametrics for Causal Inference and Missing Data*. Chapman & Hall/CRC. Chapter 6, especially Section 6.3.2. [https://doi.org/10.1201/9780429324222](https://doi.org/10.1201/9780429324222).
 - Escobar, M. D., and West, M. (1995). Bayesian density estimation and inference using mixtures. *Journal of the American Statistical Association*, **90**(430), 577–588. [https://doi.org/10.1080/01621459.1995.10476550](https://doi.org/10.1080/01621459.1995.10476550).
-- Ishwaran, H., and James, L. F. (2001). Gibbs sampling methods for stick-breaking priors. *Journal of the American Statistical Association*, **96**(453), 161–173. [https://doi.org/10.1198/016214501750332758](https://doi.org/10.1198/016214501750332758).
-- Meng, X.-L. (1994). Multiple-imputation inferences with uncongenial sources of input. *Statistical Science*, **9**(4), 538–558. [https://doi.org/10.1214/ss/1177010269](https://doi.org/10.1214/ss/1177010269).
+- Morikawa, K., Kano, Y., and Sugasawa, S. (2026). On ignorability beyond missing at random: Completion-invariant missingness for nonmonotone missing data. *arXiv preprint*, arXiv:2611.16278. Section 2. [https://arxiv.org/abs/2611.16278](https://arxiv.org/abs/2611.16278).
 - Murray, J. S. (2018). Multiple imputation: A review of practical and theoretical findings. *Statistical Science*, **33**(2), 142–159. [https://doi.org/10.1214/18-STS644](https://doi.org/10.1214/18-STS644).
+- Robins, J. M., and Wang, N. (2000). Inference for imputation estimators. *Biometrika*, **87**(1), 113–124. [https://doi.org/10.1093/biomet/87.1.113](https://doi.org/10.1093/biomet/87.1.113).
 - Rubin, D. B. (1976). Inference and missing data. *Biometrika*, **63**(3), 581–592. [https://doi.org/10.1093/biomet/63.3.581](https://doi.org/10.1093/biomet/63.3.581).
 - Rubin, D. B. (1987). *Multiple Imputation for Nonresponse in Surveys*. Wiley. [https://doi.org/10.1002/9780470316696](https://doi.org/10.1002/9780470316696).
-
-- Stan Development Team. *Stan User's Guide*, version 2.40. [Missing Data and Partially Known Parameters](https://mc-stan.org/docs/stan-users-guide/missing-data.html); [Finite Mixtures](https://mc-stan.org/docs/stan-users-guide/finite-mixtures.html).
+- von Hippel, P. T., and Bartlett, J. W. (2021). Maximum likelihood multiple imputation: Faster imputations and consistent standard errors without posterior draws. *Statistical Science*, **36**(3), 400–420. [https://doi.org/10.1214/20-STS793](https://doi.org/10.1214/20-STS793).
+- Wang, N., and Robins, J. M. (1998). Large-sample theory for parametric multiple imputation procedures. *Biometrika*, **85**(4), 935–948. [https://doi.org/10.1093/biomet/85.4.935](https://doi.org/10.1093/biomet/85.4.935).
 
 ## Related Notes
 
 - [[missing-data-analysis|Missing Data Analysis]]
+- [[rubins-rules-justification|Justification of Rubin's Rules]]
