@@ -186,7 +186,7 @@ The conclusion is not a dimension-free identity: even with positive probabilitie
 
 ## 5. Pattern-mixture restrictions (PMR) and selection odds
 
-Here **PMR** denotes the pattern-mixture restriction associated with a regular pattern graph in Chen (2022). A regular graph has the complete-case pattern $\mathbf 1$ as its unique source; every edge $s\to r$ satisfies $s_j\ge r_j$ for all $j$, with at least one strict inequality. Write $\operatorname{pa}(r)$ for the parent patterns. PMR is
+Here **PMR** denotes the family of graph-based **pattern-mixture restrictions**, allowing nonregular graphs as well as regular ones. For each incomplete pattern $r$, choose a nonempty parent set $\operatorname{pa}(r)\subseteq\mathcal R\setminus\{r\}$. PMR is
 
 $$
 \boxed{
@@ -205,7 +205,27 @@ $$
 \qquad r\ne\mathbf 1.
 $$
 
-Setting $\operatorname{pa}(r)=\{\mathbf 1\}$ for every incomplete pattern gives CCMV. Thus the family of PMR models, allowing the regular graph to vary, includes CCMV. For a fixed regular graph, PMR identifies the full joint distribution nonparametrically; Chen also develops weighted, regression-based, and multiply robust estimators. The selection-odds restriction does not generally imply likelihood ignorability.
+Two choices recover familiar assumptions:
+
+| Parent set for each incomplete pattern | Restriction |
+| --- | --- |
+| $\operatorname{pa}(r)=\{\mathbf 1\}$ | CCMV |
+| $\operatorname{pa}(r)=\mathcal R\setminus\{r\}$ | MAR |
+
+For the second choice, the selection odds reduce to
+
+$$
+\frac{q_r(y)}{1-q_r(y)}=O_r(y^{(r)}),
+$$
+
+which is equivalent to MAR. Chen (2022, Section 4, "MAR and conditional independence") explicitly gives this nonregular graph representation. Thus
+
+$$
+\boxed{\mathrm{MAR}\subseteq\mathrm{PMR},\qquad
+\mathrm{CCMV}\subseteq\mathrm{PMR}.}
+$$
+
+A **regular graph** additionally has $\mathbf 1$ as its unique source, and every edge $s\to r$ satisfies $s_j\ge r_j$ for all $j$, with at least one strict inequality. For a fixed regular graph, Chen proves nonparametric identification and develops weighted, regression-based, and multiply robust estimators. With general graphs, identification must be checked separately.
 
 ## 6. No self-censoring and self-censoring
 
@@ -293,9 +313,9 @@ The response pattern may still depend on $X$. This is not unconditional MCAR for
 
 ## 8. Relationships to remember
 
-![Relationships among CIM, MAR, MNAR, CCMV, and MCAR](assets/missingness_set_relationships.png)
+![Relationships among CIM, MAR, MNAR, PMR, CCMV, and MCAR](assets/missingness_set_relationships.png)
 
-*Schematic under the bivariate conditions in Section 4.1: $\mathrm{CCMV}\cap\mathrm{CIM}=\mathrm{CCMV}\cap\mathrm{MAR}=\mathrm{MCAR}$. MNAR is the region outside MAR.*
+*Bivariate setting with $q_r(Y)>0$ for all four patterns and $P_{Y_1,Y_2}\sim P_{Y_1}\otimes P_{Y_2}$. The orange dashed rectangle marks PMR, allowing nonregular graphs as in Section 5. It contains both MAR and CCMV and also overlaps CIM outside MAR. The CCMV/CIM intersection is MCAR. MNAR is the region outside MAR.*
 
 | Relationship | Scope |
 | --- | --- |
@@ -303,10 +323,11 @@ The response pattern may still depend on $X$. This is not unconditional MCAR for
 | $\mathrm{CIM}=\mathrm{MAR}$ | Complete case plus exactly one incomplete pattern. |
 | $\mathrm{CCMV}\cap\mathrm{CIM}=\mathrm{CCMV}\cap\mathrm{MAR}$ | Complete-case positivity. |
 | The preceding intersection equals MCAR | Additional bivariate conditions in Section 4.1. |
-| $\mathrm{CCMV}\subseteq\mathrm{PMR}$ | PMR denotes the family over regular graphs; CCMV uses the complete case as the sole parent of every other pattern. |
+| $\mathrm{MAR}\subseteq\mathrm{PMR}$ | General parent graphs are allowed; use $\operatorname{pa}(r)=\mathcal R\setminus\{r\}$. |
+| $\mathrm{CCMV}\subseteq\mathrm{PMR}$ | Use the complete case as the sole parent of every incomplete pattern. |
 | SC and NSC allow MNAR | Different itemwise restrictions, with their own identification conditions. |
 
-The general MAR/CIM classes and the family of PMR models have no general inclusion relationship. These statements compare assumptions on joint laws; observed-data equivalence is a different question.
+CIM and the generalized PMR family have no general inclusion relationship; MAR is contained in both. These statements compare assumptions on joint laws; observed-data equivalence is a different question.
 
 ## Appendix A. Short derivations
 
@@ -414,7 +435,7 @@ and $q_r=c_r$ otherwise. Each probability depends only on observed coordinates, 
 
 ## References
 
-- Chen, Y.-C. (2022). Pattern graphs: A graphical approach to nonmonotone missing data. *The Annals of Statistics*, **50**(1), 129–146. [https://doi.org/10.1214/21-AOS2094](https://doi.org/10.1214/21-AOS2094). Section 2, especially Theorem 4 and Example 4.
+- Chen, Y.-C. (2022). Pattern graphs: A graphical approach to nonmonotone missing data. *The Annals of Statistics*, **50**(1), 129–146. [https://doi.org/10.1214/21-AOS2094](https://doi.org/10.1214/21-AOS2094). Section 2, especially Theorem 4 and Example 4; Section 4, "MAR and conditional independence."
 - Li, Y., Miao, W., Shpitser, I., and Tchetgen Tchetgen, E. J. (2023). A self-censoring model for multivariate nonignorable nonmonotone missing data. *Biometrics*, **79**(4), 3203–3214. [https://doi.org/10.1111/biom.13916](https://doi.org/10.1111/biom.13916). Assumptions 1–2 and Theorem 2.
 - Little, R. J. A. (1993). Pattern-mixture models for multivariate incomplete data. *Journal of the American Statistical Association*, **88**(421), 125–134. [https://doi.org/10.1080/01621459.1993.10594302](https://doi.org/10.1080/01621459.1993.10594302).
 - Malinsky, D., Shpitser, I., and Tchetgen Tchetgen, E. J. (2022). Semiparametric inference for nonmonotone missing-not-at-random data: The no self-censoring model. *Journal of the American Statistical Association*, **117**(539), 1415–1423. [https://doi.org/10.1080/01621459.2020.1862669](https://doi.org/10.1080/01621459.2020.1862669). [Corrected author manuscript](https://arxiv.org/abs/1909.01848).
