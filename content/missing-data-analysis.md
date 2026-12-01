@@ -49,21 +49,21 @@ $$
 =E\{\pi_r(Y)\mid Y^{(r)}=y^{(r)}\}.
 $$
 
-Let $f^{(r)}$ be the marginal density of $Y^{(r)}$ in the full population. The joint observed-data density at pattern $r$ is
+Use $f$ for densities, with the arguments specifying the variables. In particular, $f(y^{(r)})$ is the marginal density of $Y^{(r)}$ in the full population. The joint observed-data density at pattern $r$ is
 
 $$
 f(y^{(r)},R=r)
-=f^{(r)}(y^{(r)})\pi_r(y^{(r)}).
+=f(y^{(r)})\pi_r(y^{(r)}).
 $$
 
 Consequently, for $P(R=r)>0$,
 
 $$
 f(y^{(r)}\mid R=r)
-=\frac{f^{(r)}(y^{(r)})\pi_r(y^{(r)})}{P(R=r)}.
+=\frac{f(y^{(r)})\pi_r(y^{(r)})}{P(R=r)}.
 $$
 
-The left side is the density of $Y^{(r)}$ within that pattern. It generally differs from $f^{(r)}$: observed cases need not represent the full population.
+The left side is the density of $Y^{(r)}$ within that pattern. It generally differs from the population marginal $f(y^{(r)})$: observed cases need not represent the full population.
 
 ## 2. Monotone and nonmonotone patterns
 
@@ -78,15 +78,15 @@ Thus, observing a later variable entails observing all earlier ones. Longitudina
 For the binary nonresponse setting used below, let
 
 $$
-Y=(X^\top,Z)^\top,\qquad X\in\mathbb R^q,\quad Z\in\mathbb R,
+Y=(X^\top,Z)^\top,\qquad X\in\mathbb R^{p-1},\quad Z\in\mathbb R,
 \qquad R_Z=\mathbb I(Z\text{ is observed}),
 $$
 
-with $X$ always observed. Then $p=q+1$ and
+with $X$ always observed. The observation pattern is
 
 $$
-R=(\mathbf1_q,R_Z),\qquad
-\mathcal R\subseteq\{(\mathbf1_q,0),(\mathbf1_q,1)\}.
+R=(\mathbf1_{p-1},R_Z),\qquad
+\mathcal R\subseteq\{(\mathbf1_{p-1},0),(\mathbf1_{p-1},1)\}.
 $$
 
 The scalar response indicator is $R_Z$; $R$ is the full observation-pattern vector. For observation $i$, write $R_{Z,i}$.
@@ -103,7 +103,7 @@ The usual mechanism definitions impose restrictions on $\pi_r(y)=P(R=r\mid Y=y)$
 
 MCAR is a special case of MAR. MAR does not mean that the missingness is unrelated to the data, or that respondents form a representative subsample. Moreover, the variables allowed to explain missingness change with the pattern.
 
-For binary nonresponse, taking $r=(\mathbf1_q,1)$ and omitting the pattern subscript, write $\pi(x,z)=P(R_Z=1\mid X=x,Z=z)$ and $\pi(x)=P(R_Z=1\mid X=x)$. MCAR makes $\pi(x,z)$ constant, while MAR gives
+For binary nonresponse, taking $r=(\mathbf1_{p-1},1)$ and omitting the pattern subscript, write $\pi(x,z)=P(R_Z=1\mid X=x,Z=z)$ and $\pi(x)=P(R_Z=1\mid X=x)$. MCAR makes $\pi(x,z)$ constant, while MAR gives
 
 $$
 \pi(x,z)=\pi(x),\qquad R_Z\perp Z\mid X.
@@ -139,13 +139,13 @@ Selection and pattern-mixture factorizations describe the same joint law when th
 
 ### 4.3. Shared-parameter models
 
-A shared-parameter model introduces an unobserved variable $B$ with density $h$ and assumes $Y\perp R\mid B$:
+A shared-parameter model introduces an unobserved variable $B$ and assumes $Y\perp R\mid B$:
 
 $$
-f(y,R=r)=\int f(y\mid b)P(R=r\mid B=b)h(b)\,\mathrm db.
+f(y,R=r)=\int f(y\mid b)P(R=r\mid B=b)f(b)\,\mathrm db,
 $$
 
-Dependence between outcomes and missingness is transmitted through $B$. With fully observed covariates, all terms can instead be conditional on $X$. Shared latent trajectories or random effects are useful in longitudinal dropout models; Wu and Carroll (1988) provide an early example. Conditional independence given an unobserved $B$ does not imply MAR given the observed data, and the latent model still needs an identification argument.
+where $f(b)$ is the density of $B$. Dependence between outcomes and missingness is transmitted through $B$. With fully observed covariates, all terms can instead be conditional on $X$. Shared latent trajectories or random effects are useful in longitudinal dropout models; Wu and Carroll (1988) provide an early example. Conditional independence given an unobserved $B$ does not imply MAR given the observed data, and the latent model still needs an identification argument.
 
 ## 5. Estimation under binary nonresponse MAR
 
@@ -155,7 +155,7 @@ $$
 \pi(X)=P(R_Z=1\mid X)>0\quad\text{almost surely}.
 $$
 
-Positivity ensures that the covariate values represented in the population have respondents. For stable estimation and standard variance theory, a lower bound $\pi(X)\geq\epsilon>0$ and suitable moment conditions are common sufficient assumptions. Define
+Positivity ensures that the covariate values represented in the population have respondents. For stable estimation and standard variance theory, response probabilities bounded away from zero and suitable moment conditions are common sufficient assumptions. Define
 
 $$
 m(x)=E(Z\mid X=x)=E(Z\mid X=x,R_Z=1).
@@ -208,14 +208,14 @@ $$
 where the norms are under the distribution of $X$. The resulting influence function is
 
 $$
-\phi(O)=m(X)-\mu+\frac{R_Z}{\pi(X)}\{Z-m(X)\}.
+m(X)-\mu+\frac{R_Z}{\pi(X)}\{Z-m(X)\}.
 $$
 
-This illustrates the orthogonal-score framework of Chernozhukov et al. (2018). When one working model remains misspecified, consistency alone does not justify using this variance formula unchanged; inference must account for the actual nuisance estimation procedure.
+This illustrates the orthogonal-score framework of Chernozhukov et al. (2018). When one working model remains misspecified, consistency alone does not justify estimating variance from this influence function without adjustment; inference must account for the actual nuisance estimation procedure.
 
 ### 5.2. Likelihood and multiple imputation
 
-For a model $f_\theta$, the observed likelihood is
+Let $\theta$ parameterize the complete-data model $f_\theta$, and let $\psi$ parameterize the missingness probabilities. The observed likelihood is
 
 $$
 L(\theta,\psi)
@@ -227,9 +227,8 @@ $$
 Under MAR, the mechanism factors out of each integral. If $\theta$ and $\psi$ are distinct, likelihood inference for $\theta$ can use
 
 $$
-L_{\mathrm{ign}}(\theta)
-=\prod_{r\in\mathcal R}\prod_{i:R_i=r}
-f_\theta^{(r)}\{Y_i^{(r)}\}.
+\prod_{r\in\mathcal R}\prod_{i:R_i=r}
+f_\theta\{Y_i^{(r)}\}.
 $$
 
 Independent priors provide the analogous Bayesian separation (Rubin, 1976). Ignoring the mechanism and identifying the target are different issues: the chosen model, observed patterns, and support must still identify the parameter of interest. [[multiple-imputation|Multiple Imputation]] explains how posterior-predictive draws produce completed datasets under these conditions.
