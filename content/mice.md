@@ -31,21 +31,21 @@ $$
 Here $-r$ labels the complementary coordinates. For all coordinates except $j$, write
 
 $$
-Y_{\setminus j}=(Y_k:k\ne j).
+Y_{-j}=(Y_k:k\ne j).
 $$
 
-Use $i=1,\ldots,n$ to index independent individuals.
+Use $i=1,\ldots,n$ to index independent individuals; $R_{ij}=1$ means that individual $i$'s value of variable $j$ is observed. The subscript $-j$ omits one coordinate, while the superscript $(-r)$ selects the coordinates missing under pattern $r$.
 
 ## 2. What MICE does
 
 **Multiple imputation by chained equations (MICE)**, also called **fully conditional specification (FCS)**, specifies a separate conditional model for each incomplete variable:
 
 $$
-f_j(y_j\mid y_{\setminus j};\phi_j),
-\qquad j\text{ such that }\Pr(R_j=0)>0.
+f_j(y_j\mid y_{-j};\phi_j),
+\qquad j\text{ such that }P(R_j=0)>0.
 $$
 
-Normal regression can be used for continuous variables and logistic regression for binary variables. MICE repeatedly fits these models and updates the missing entries, accommodating nonmonotone observation patterns (van Buuren and Groothuis-Oudshoorn, 2011).
+Here $\phi_j$ contains the parameters of the conditional model for $Y_j$, such as regression coefficients and a residual variance. Normal regression can be used for continuous variables and logistic regression for binary variables. MICE repeatedly fits these models and updates the missing entries, accommodating nonmonotone observation patterns (van Buuren and Groothuis-Oudshoorn, 2011).
 
 Below is the basic version that samples from parametric conditional models.
 
@@ -56,7 +56,7 @@ Below is the basic version that samples from parametric conditional models.
 **Cycle through the incomplete variables.** In sweep $t$, visit the incomplete variables in increasing coordinate order. Just before updating variable $j$, the current predictors are
 
 $$
-\widetilde Y_{i,\setminus j}^{(t)}
+\widetilde Y_{i,-j}^{(t)}
 =\bigl(
 \widetilde Y_{i1}^{(t)},\ldots,
 \widetilde Y_{i,j-1}^{(t)},
@@ -65,23 +65,19 @@ $$
 \bigr).
 $$
 
-Using a prior density $p_j(\phi_j)$, draw the conditional-model parameter from
+Using a prior density $p_j(\phi_j)$, draw $\phi_j^{(t)}$ from the posterior density proportional to
 
 $$
-p_j^{(t)}(\phi_j)
-\propto
 p_j(\phi_j)
 \prod_{i:R_{ij}=1}
-f_j\{Y_{ij}\mid\widetilde Y_{i,\setminus j}^{(t)};\phi_j\},
-\qquad
-\phi_j^{(t)}\sim p_j^{(t)}.
+f_j\{Y_{ij}\mid\widetilde Y_{i,-j}^{(t)};\phi_j\}.
 $$
 
 Then update only the missing entries:
 
 $$
 \widetilde Y_{ij}^{(t)}
-\sim f_j\{\,\cdot\mid\widetilde Y_{i,\setminus j}^{(t)};\phi_j^{(t)}\},
+\sim f_j\{\,\cdot\mid\widetilde Y_{i,-j}^{(t)};\phi_j^{(t)}\},
 \qquad i\text{ such that }R_{ij}=0.
 $$
 
@@ -95,11 +91,7 @@ $$
 Y_i^{(-r)[m]},\qquad m=1,\ldots,M.
 $$
 
-Combining these with the unchanged observed coordinates gives
-
-$$
-\mathcal Y_n^{[m]}=(Y_1^{[m]},\ldots,Y_n^{[m]}).
-$$
+Combining these with the unchanged observed coordinates gives the completed row $Y_i^{[m]}$. The completed dataset consists of $Y_1^{[m]},\ldots,Y_n^{[m]}$.
 
 Analyze each completed dataset and combine the estimates using [[rubins-rules-justification|Rubin's rules]] (Murray, 2018).
 
@@ -107,23 +99,24 @@ Analyze each completed dataset and combine the estimates using [[rubins-rules-ju
 
 ### 3.1. MAR and ignorability
 
-The MAR assumption is
+As in [[missing-data-mechanism|Missing Data Mechanism]], write
 
 $$
-\Pr(R=r\mid Y=y)
-=\Pr\{R=r\mid Y^{(r)}=y^{(r)}\},
-\qquad r\in\mathcal R,
+\begin{aligned}
+\pi_r(y)&=P(R=r\mid Y=y),\\
+\pi_r(y^{(r)})&=P\{R=r\mid Y^{(r)}=y^{(r)}\}.
+\end{aligned}
 $$
 
-for $f$-almost every $y$. The probability of a pattern may depend on the values observed under that pattern. For Bayesian ignorability, also assume distinct data-model and missingness parameters with independent priors (Rubin, 1976).
+The same $\pi_r$ denotes two conditional probabilities, with the conditioning variables indicated by its argument. MAR requires $\pi_r(y)=\pi_r(y^{(r)})$ for every pattern and almost every $y$ under $f$. Thus the probability of a pattern may depend on the values observed under that pattern. For Bayesian ignorability, also assume distinct data-model and missingness parameters with independent priors (Rubin, 1976).
 
 ### 3.2. Correct conditional models and enough information
 
-A standard model-correctness assumption is that, for each incomplete variable, some $\phi_{j0}$ satisfies
+A standard model-correctness assumption is that, for each incomplete variable, some value of $\phi_j$ satisfies
 
 $$
-f_j(y_j\mid y_{\setminus j};\phi_{j0})
-=f(y_j\mid y_{\setminus j}).
+f_j(y_j\mid y_{-j};\phi_j)
+=f(y_j\mid y_{-j}).
 $$
 
 The imputation models should accommodate nonlinearities and interactions in the analysis model (Bartlett et al., 2015).
@@ -131,7 +124,7 @@ The imputation models should accommodate nonlinearities and interactions in the 
 The observed patterns must identify the fitted models. A basic overlap condition is
 
 $$
-\Pr(R_j=1\mid Y_{\setminus j}=y_{\setminus j})>0
+P(R_j=1\mid Y_{-j}=y_{-j})>0
 $$
 
 on the region where that regression is used for imputation.
