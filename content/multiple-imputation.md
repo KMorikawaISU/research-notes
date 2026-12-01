@@ -11,7 +11,7 @@ tags:
 
 I used to have little interest in multiple imputation (MI). If the estimand is already specified, such as a mean or a regression coefficient, I would prefer to choose an estimator suited to that target, for example a doubly robust estimator when appropriate. Estimating an entire distribution just to estimate one particular functional seemed wasteful to me.
 
-Meeting Michael Daniels at a research workshop in Oklahoma, and subsequently reading his textbook with Linero and Roy (2024), made me interested in MI. For statistical users who are less familiar with semiparametric methods, there is clear value in receiving multiple completed datasets that they can analyze using familiar methods, without having to specify a single estimand before imputation.
+Meeting Professor Michael Daniels at a research workshop in Oklahoma, and subsequently reading his textbook with Linero and Roy (2024), made me interested in MI. For statistical users who are less familiar with semiparametric methods, there is clear value in receiving multiple completed datasets that they can analyze using familiar methods, without having to specify a single estimand before imputation.
 
 I also want to make the observation pattern visible in the notation. Although the usual notation for the observed and missing portions is easy to read, it does not explicitly show which coordinates are observed. For a single observation $Y$, I write $Y^{(R)}$ for the observed components under its pattern $R$, and $Y^{(-R)}$ for the missing components. The symbol $-R$ labels the complementary coordinates; it is not numerical negation.
 
