@@ -34,50 +34,53 @@ $$
 For independent copies $(Y_i,R_i)$, $i=1,\ldots,n$, write $Y_i=(Y_{i1},\ldots,Y_{ip})$, $R_i=(R_{i1},\ldots,R_{ip})$, and
 
 $$
-O_i=(R_i,Y_i^{(R_i)}),\qquad
-\mathcal O_n=\{O_i:i=1,\ldots,n\},\qquad
+\mathcal O_n=\{(R_i,Y_i^{(R_i)}):i=1,\ldots,n\},\qquad
 \mathcal Y_n=(Y_1,\ldots,Y_n).
 $$
 
 Thus $R_i$ is the $p$-dimensional pattern for observation $i$, $\mathcal O_n$ is the observed sample, and $\mathcal Y_n$ is the complete sample.
 
-We assume **missing at random (MAR)**: for each fixed $r\in\mathcal R$,
+As in [[missing-data-analysis|Missing Data Analysis]], use
 
 $$
-g_\psi(r\mid y)=g_\psi\{r\mid y^{(r)}\}
-\quad\text{for }f\text{-almost every }y,
+\begin{aligned}
+\pi_r(y)&=P(R=r\mid Y=y),\\
+\pi_r(y^{(r)})&=P\{R=r\mid Y^{(r)}=y^{(r)}\}.
+\end{aligned}
 $$
 
-where $g_\psi$ is the missingness mechanism. Assume also that the parameters of $f$ and $g_\psi$ are distinct and have independent priors. The mechanism can then be omitted from Bayesian inference for $f$ (Rubin, 1976). For each subsequent analysis, let $Q=Q(f)$ be a scalar estimand identifiable from the observed-data distribution, such as a mean, regression coefficient, or contrast.
+The same symbol $\pi_r$ denotes two generally different conditional probabilities; its argument shows which variables are conditioned on. We assume **missing at random (MAR)**:
+
+$$
+\pi_r(y)=\pi_r(y^{(r)})
+\quad\text{for every }r\text{ and }f\text{-almost every }y.
+$$
+
+Assume also that the data-model and missingness parameters are distinct and have independent priors. The mechanism can then be omitted from Bayesian inference for $f$ (Rubin, 1976). For each subsequent analysis, let $Q=Q(f)$ be a scalar estimand identifiable from the observed-data distribution, such as a mean, regression coefficient, or contrast.
 
 ## 2. Parametric imputation
 
 ### 2.1. Posterior-predictive imputation
 
-First suppose $f=f_\theta$, with prior $p(\theta)$. Fix $r\in\mathcal R$. Its observed-coordinate marginal is
+First suppose $f=f_\theta$, with prior $p(\theta)$. For a fixed $r\in\mathcal R$, the marginal density of the observed coordinates is
 
 $$
-f_\theta^{(r)}(x)
-=\int_{\mathbb R^{p-|r|}} f_\theta(x,z)\,\mathrm d z,
-\qquad x\in\mathbb R^{|r|}.
+f_\theta(y^{(r)})
+=\int_{\mathbb R^{p-|r|}} f_\theta(y^{(r)},y^{(-r)})\,\mathrm d y^{(-r)}.
 $$
 
-Here $f_\theta(x,z)$ places $x$ and $z$ in the coordinates selected by $r$ and its complement, respectively. The integration variable $z$ has fixed dimension $p-|r|$. The marginal $f_\theta^{(r)}$ is distinct from the density conditional on $R=r$.
+Here $f_\theta(y^{(r)},y^{(-r)})$ places the two subvectors in their original coordinates. The integration has fixed dimension $p-|r|$. The population marginal $f_\theta(y^{(r)})$ generally differs from the density conditional on $R=r$.
 
-The log likelihood for $\theta$, omitting the ignorable missingness mechanism, is
-
-$$
-\ell_n(\theta)
-=\sum_{i=1}^n\sum_{r\in\mathcal R}
-\mathbb I(R_i=r)\log f_\theta^{(r)}\{Y_i^{(r)}\}.
-$$
-
-Only the realized pattern contributes for each observation. The observed-data posterior is therefore
+The observed-data posterior, omitting the ignorable missingness mechanism, is
 
 $$
 p(\theta\mid\mathcal O_n)
-\propto p(\theta)\exp\{\ell_n(\theta)\}.
+\propto p(\theta)
+\prod_{r\in\mathcal R}\prod_{i:R_i=r}
+f_\theta\{Y_i^{(r)}\}.
 $$
+
+Each observation contributes the marginal density for its realized pattern.
 
 For each imputation $m=1,\ldots,M$, independently draw
 
@@ -93,7 +96,14 @@ Y_i^{(-r)[m]}
 \qquad i\text{ such that }R_i=r.
 $$
 
-For this fixed pattern, the conditional density is $f_\theta(z\mid x)=f_\theta(x,z)/f_\theta^{(r)}(x)$. The notation $Y_i^{(-r)[m]}$ separates the missing-coordinate label $(-r)$ from the imputation index $[m]$. Keep $Y_i^{(r)}$ unchanged and insert the draws in their original positions to form $Y_i^{[m]}$. The completed sample is $\mathcal Y_n^{[m]}=(Y_1^{[m]},\ldots,Y_n^{[m]})$. Use the same $\theta^{[m]}$ for every observation in this sample. For example, a multivariate normal model with $\theta=(\mu,\Sigma)$ yields conditional-normal imputations.
+For this fixed pattern, the conditional density is
+
+$$
+f_\theta(y^{(-r)}\mid y^{(r)})
+=\frac{f_\theta(y^{(r)},y^{(-r)})}{f_\theta(y^{(r)})}.
+$$
+
+The notation $Y_i^{(-r)[m]}$ separates the missing-coordinate label $(-r)$ from the imputation index $[m]$. Keep $Y_i^{(r)}$ unchanged and insert the draws in their original positions to form $Y_i^{[m]}$. The completed sample is $\mathcal Y_n^{[m]}=(Y_1^{[m]},\ldots,Y_n^{[m]})$. Use the same $\theta^{[m]}$ for every observation in this sample. For example, a multivariate normal model with $\theta=(\mu,\Sigma)$ yields conditional-normal imputations.
 
 Drawing both the parameter and the missing values propagates uncertainty about the fitted distribution and the unobserved entries (Rubin, 1987; Murray, 2018).
 
@@ -116,14 +126,14 @@ Plug-in MI requires a variance estimator appropriate to its imputation scheme; t
 For continuous observations, a **Dirichlet process mixture (DPM)** replaces a single parametric density by
 
 $$
-f_G(y)=\int \varphi_p(y;\mu,\Sigma)\,\mathrm dG(\mu,\Sigma),
+f(y\mid G)=\int f(y\mid\mu,\Sigma)\,\mathrm dG(\mu,\Sigma),
 \qquad G\sim\operatorname{DP}(a,G_0),
 $$
 
-where $\varphi_p$ is a multivariate normal density, $a>0$ is a concentration parameter, and $G_0$ is a base distribution on $(\mu,\Sigma)$. A draw of $G$ is discrete, giving
+where $f(y\mid\mu,\Sigma)$ is the $N_p(\mu,\Sigma)$ density, $a>0$ is a concentration parameter, and $G_0$ is a base distribution on $(\mu,\Sigma)$. A draw of $G$ is discrete, giving
 
 $$
-f_G(y)=\sum_{k=1}^{\infty}w_k\varphi_p(y;\mu_k,\Sigma_k),
+f(y\mid G)=\sum_{k=1}^{\infty}w_k f(y\mid\mu_k,\Sigma_k),
 \qquad w_k\geq0,\quad \sum_k w_k=1.
 $$
 
@@ -132,26 +142,26 @@ The mixture can represent skewness and multiple modes despite using Gaussian com
 Under the same ignorability assumptions, draw
 
 $$
-G^{[m]}\sim\Pi(\,\cdot\mid\mathcal O_n),
+G^{[m]}\sim P(G\in\,\cdot\mid\mathcal O_n),
 $$
 
-where $\Pi(\,\cdot\mid\mathcal O_n)$ is the posterior distribution of $G$. For each fixed $r\in\mathcal R$, generate
+from the posterior distribution of $G$. For each fixed $r\in\mathcal R$, generate
 
 $$
 Y_i^{(-r)[m]}
-\sim f_{G^{[m]}}\{\,\cdot\mid Y_i^{(r)}\},
+\sim f\{\,\cdot\mid Y_i^{(r)},G^{[m]}\},
 \qquad i\text{ such that }R_i=r.
 $$
 
-Use one shared $G^{[m]}$ per completed sample. For a fixed mixture draw and pattern $r$, let $\varphi_k^{(r)}$ denote the marginal density of component $k$ on the coordinates selected by $r$. If $K$ is the mixture-component label, then
+Use one shared $G^{[m]}$ per completed sample. Let $K$ be the mixture-component label. For a fixed mixture draw and pattern $r$, the probability of component $k$ given the observed coordinates is
 
 $$
-\Pr(K=k\mid Y^{(r)}=x,G)
-=\frac{w_k\varphi_k^{(r)}(x)}
-{\sum_{\ell=1}^{\infty}w_\ell\varphi_\ell^{(r)}(x)}.
+P(K=k\mid Y^{(r)}=y^{(r)},G)
+=\frac{w_k f(y^{(r)}\mid\mu_k,\Sigma_k)}
+{\sum_{\ell=1}^{\infty}w_\ell f(y^{(r)}\mid\mu_\ell,\Sigma_\ell)}.
 $$
 
-After selecting a component, draw the missing coordinates from its conditional normal distribution. Imputation therefore uses the mixture conditional on the observed coordinates. Suitable kernels or extensions are needed for categorical or mixed data. The descriptions above idealize independent posterior draws; MCMC error and autocorrelation must be controlled in practice.
+Here $f(y^{(r)}\mid\mu_k,\Sigma_k)$ is the marginal normal density of the observed coordinates in component $k$. After selecting a component, draw the missing coordinates from its conditional normal distribution. Imputation therefore uses the mixture conditional on the observed coordinates. Suitable kernels or extensions are needed for categorical or mixed data. The descriptions above idealize independent posterior draws; MCMC error and autocorrelation must be controlled in practice.
 
 ## 4. Rubin's rules
 
@@ -169,7 +179,7 @@ B=\frac{1}{M-1}\sum_{m=1}^M(\widehat Q_m-\overline Q)^2,
 T=\overline U+\left(1+\frac{1}{M}\right)B.
 $$
 
-The pooled estimate is $\overline Q$, with standard error $\sqrt T$. For large complete-data samples, Rubin's approximate $100(1-\gamma)\%$ interval is
+The pooled estimate is $\overline Q$, with standard error $\sqrt T$. For confidence level $1-\gamma$, where $0<\gamma<1$, Rubin's approximate interval for large complete-data samples is
 
 $$
 \overline Q\ \pm\ t_{\nu,1-\gamma/2}\sqrt T,

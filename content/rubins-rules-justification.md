@@ -164,13 +164,12 @@ Under approximately conditionally normal imputation estimates, $B$ is approximat
 
 ## 5. Example: a normal mean
 
-Take $Q=\mu$, with independent $Y_i\sim N(\mu,\sigma^2)$, known $\sigma^2$, and MCAR missingness. Define
+Take $Q=\mu$, with independent $Y_i\sim N(\mu,\sigma^2)$, known $\sigma^2$, and MCAR missingness. Here $p=1$, so $R_i$ is the scalar indicator that $Y_i$ is observed. Define
 
 $$
-\mathcal I_1=\{i:R_i=1\},\qquad
-n_1=|\mathcal I_1|>0,\qquad
+n_1=\sum_{i=1}^n R_i>0,\qquad
 n_0=n-n_1,\qquad
-\overline Y_1=\frac1{n_1}\sum_{i\in\mathcal I_1}Y_i.
+\overline Y_1=\frac1{n_1}\sum_{i:R_i=1}Y_i.
 $$
 
 Thus $n_1$ and $n_0$ are the observed and missing counts, and $\overline Y_1$ is the mean of the observed values. Under a flat prior,
@@ -194,11 +193,11 @@ $$
 =\frac{n_0\sigma^2}{nn_1}.
 $$
 
-The first numerator term comes from the shared draw of $\mu$; the second comes from the conditional variation of the missing values. At a fixed true mean $\mu_0$, averaging over observed samples and imputations, conditional on $\mathcal I_1$, gives the exact identity
+The first numerator term comes from the shared draw of $\mu$; the second comes from the conditional variation of the missing values. At a fixed true mean $\mu_0$, averaging over observed samples and imputations with the observation indicators held fixed gives the exact identity
 
 $$
-E_{\mu_0}(T\mid\mathcal I_1)
-=\operatorname{Var}_{\mu_0}(\overline\mu\mid\mathcal I_1)
+E_{\mu_0}(T\mid R_1,\ldots,R_n)
+=\operatorname{Var}_{\mu_0}(\overline\mu\mid R_1,\ldots,R_n)
 =\frac{\sigma^2}{n_1}+\frac{n_0\sigma^2}{Mnn_1}.
 $$
 
