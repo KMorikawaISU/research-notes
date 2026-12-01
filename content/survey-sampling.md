@@ -16,7 +16,7 @@ $$
 \widehat{T}_{\mathrm{HT}}=\sum_{i\in s}\frac{y_i}{\pi_i}.
 $$
 
-Each sampled value receives weight $1/\pi_i$. When sampled values are fully observed, this estimator is unbiased under the sampling design: $E_p(\widehat{T}_{\mathrm{HT}})=T_y$.
+Each sampled value receives weight $1/\pi_i$. When sampled values are fully observed, this estimator is unbiased: $E(\widehat{T}_{\mathrm{HT}})=T_y$, where the expectation is over the sampling design.
 
 ## Connection to missing data
 
