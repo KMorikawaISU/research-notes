@@ -33,16 +33,19 @@ $$
 O_i=(R_i,Y_i^{(R_i)}),\qquad i=1,\ldots,n.
 $$
 
-For a fixed pattern $r$, define the missing-data mechanism as
+Keep the conditioning variables explicit. For a fixed pattern $r$, define
 
 $$
-\pi(y)=P(R=r\mid Y=y).
+\begin{aligned}
+\pi(y)&=P(R=r\mid Y=y),\\
+\pi_r(y^{(r)})&=P\{R=r\mid Y^{(r)}=y^{(r)}\}.
+\end{aligned}
 $$
 
-The conditioning is on the entire vector $Y$, including its missing coordinates. The pattern $r$ is implicit in $\pi$ and is written explicitly in $P(R=r\mid Y=y)$ when comparing different patterns. By conditional expectation,
+Here $\pi$ conditions on all variables, including the missing coordinates, whereas $\pi_r$ conditions only on the coordinates observed under $r$. The pattern $r$ is implicit in $\pi$. By conditional expectation,
 
 $$
-P\{R=r\mid Y^{(r)}=y^{(r)}\}
+\pi_r(y^{(r)})
 =E\{\pi(Y)\mid Y^{(r)}=y^{(r)}\}.
 $$
 
@@ -50,14 +53,14 @@ Let $f^{(r)}$ be the marginal density of $Y^{(r)}$ in the full population. The j
 
 $$
 f(y^{(r)},R=r)
-=f^{(r)}(y^{(r)})P\{R=r\mid Y^{(r)}=y^{(r)}\}.
+=f^{(r)}(y^{(r)})\pi_r(y^{(r)}).
 $$
 
 Consequently, for $P(R=r)>0$,
 
 $$
 f(y^{(r)}\mid R=r)
-=\frac{f^{(r)}(y^{(r)})P\{R=r\mid Y^{(r)}=y^{(r)}\}}{P(R=r)}.
+=\frac{f^{(r)}(y^{(r)})\pi_r(y^{(r)})}{P(R=r)}.
 $$
 
 The left side is the density of $Y^{(r)}$ within that pattern. It generally differs from $f^{(r)}$: observed cases need not represent the full population.
@@ -95,7 +98,7 @@ The distinction matters even when there is no time ordering. In a survey, two it
 The usual mechanism definitions impose restrictions on $\pi(y)=P(R=r\mid Y=y)$ for every pattern $r$ (Rubin, 1976).
 
 - **Missing completely at random (MCAR):** $R\perp Y$, or $\pi(y)=P(R=r)$ for every $r$.
-- **Missing at random (MAR):** for each fixed $r$, $\pi(y)$ depends only on $y^{(r)}$. Equivalently, $\pi(y)=P\{R=r\mid Y^{(r)}=y^{(r)}\}$ almost surely.
+- **Missing at random (MAR):** for each fixed $r$, $\pi(y)$ depends only on $y^{(r)}$. Equivalently, $\pi(y)=\pi_r(y^{(r)})$ almost surely.
 - **Missing not at random (MNAR):** MAR fails; for some pattern, its probability depends on values missing under that pattern, even after conditioning on its observed coordinates.
 
 MCAR is a special case of MAR. MAR does not mean that the missingness is unrelated to the data, or that respondents form a representative subsample. Moreover, the variables allowed to explain missingness change with the pattern.
