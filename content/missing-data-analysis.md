@@ -33,34 +33,31 @@ $$
 O_i=(R_i,Y_i^{(R_i)}),\qquad i=1,\ldots,n.
 $$
 
-Keep the conditioning variables explicit:
+For a fixed pattern $r$, define the missing-data mechanism as
 
 $$
-\begin{aligned}
-&P(R=r\mid Y=y),\\
-&\pi_r(y^{(r)})=P\{R=r\mid Y^{(r)}=y^{(r)}\},\\
-&P(R=r).
-\end{aligned}
+\pi(y)=P(R=r\mid Y=y).
 $$
 
-The first probability conditions on all variables, $\pi_r$ only on the coordinates observed under $r$, and the last is the marginal pattern probability. In particular,
+The conditioning is on the entire vector $Y$, including its missing coordinates. The pattern $r$ is implicit in $\pi$ and is written explicitly in $P(R=r\mid Y=y)$ when comparing different patterns. By conditional expectation,
 
 $$
-\pi_r(Y^{(r)})
-=E\{P(R=r\mid Y)\mid Y^{(r)}\}.
+P\{R=r\mid Y^{(r)}=y^{(r)}\}
+=E\{\pi(Y)\mid Y^{(r)}=y^{(r)}\}.
 $$
 
 Let $f^{(r)}$ be the marginal density of $Y^{(r)}$ in the full population. The joint observed-data density at pattern $r$ is
 
 $$
-f(y^{(r)},R=r)=f^{(r)}(y^{(r)})\pi_r(y^{(r)}).
+f(y^{(r)},R=r)
+=f^{(r)}(y^{(r)})P\{R=r\mid Y^{(r)}=y^{(r)}\}.
 $$
 
 Consequently, for $P(R=r)>0$,
 
 $$
-f\{y^{(r)}\mid R=r\}
-=\frac{f^{(r)}(y^{(r)})\pi_r(y^{(r)})}{P(R=r)}.
+f(y^{(r)}\mid R=r)
+=\frac{f^{(r)}(y^{(r)})P\{R=r\mid Y^{(r)}=y^{(r)}\}}{P(R=r)}.
 $$
 
 The left side is the density of $Y^{(r)}$ within that pattern. It generally differs from $f^{(r)}$: observed cases need not represent the full population.
@@ -95,15 +92,15 @@ The distinction matters even when there is no time ordering. In a survey, two it
 
 ## 3. MCAR, MAR, and MNAR
 
-The usual mechanism definitions describe $P(R=r\mid Y=y)$ (Rubin, 1976).
+The usual mechanism definitions impose restrictions on $\pi(y)=P(R=r\mid Y=y)$ for every pattern $r$ (Rubin, 1976).
 
-- **Missing completely at random (MCAR):** $R\perp Y$, or $P(R=r\mid Y=y)=P(R=r)$ for every $r$.
-- **Missing at random (MAR):** for each fixed $r$, $P(R=r\mid Y=y)$ depends only on $y^{(r)}$. Equivalently, $P(R=r\mid Y=y)=\pi_r\{y^{(r)}\}$ almost surely.
+- **Missing completely at random (MCAR):** $R\perp Y$, or $\pi(y)=P(R=r)$ for every $r$.
+- **Missing at random (MAR):** for each fixed $r$, $\pi(y)$ depends only on $y^{(r)}$. Equivalently, $\pi(y)=P\{R=r\mid Y^{(r)}=y^{(r)}\}$ almost surely.
 - **Missing not at random (MNAR):** MAR fails; for some pattern, its probability depends on values missing under that pattern, even after conditioning on its observed coordinates.
 
 MCAR is a special case of MAR. MAR does not mean that the missingness is unrelated to the data, or that respondents form a representative subsample. Moreover, the variables allowed to explain missingness change with the pattern.
 
-For binary nonresponse, write $\pi(x,z)=P(R_Z=1\mid X=x,Z=z)$ and $\pi(x)=P(R_Z=1\mid X=x)$. MCAR makes $\pi(x,z)$ constant, while MAR gives
+For binary nonresponse, taking $r=(\mathbf1_q,1)$, write $\pi(x,z)=P(R_Z=1\mid X=x,Z=z)$ and $\pi(x)=P(R_Z=1\mid X=x)$. MCAR makes $\pi(x,z)$ constant, while MAR gives
 
 $$
 \pi(x,z)=\pi(x),\qquad R_Z\perp Z\mid X.
@@ -120,7 +117,7 @@ These conditions refer to the underlying distribution, including values that are
 A selection model starts with the population distribution and then describes observation:
 
 $$
-f(y,R=r)=f(y)P(R=r\mid Y=y).
+f(y,R=r)=f(y)\pi(y).
 $$
 
 This formulation makes the response mechanism explicit. Under MNAR, one might model $\pi(x,z)$ using the possibly unobserved outcome. Specifying a functional form does not by itself establish identification of its parameters.
