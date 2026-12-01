@@ -22,16 +22,19 @@ R\in\mathcal R\subseteq\{0,1\}^p,\qquad
 O_i=(R_i,Y_i^{(R_i)}).
 $$
 
-The components $Y^{(r)}$ and $Y^{(-r)}$ are observed and missing under the fixed pattern $r$. The symbol $-r$ labels complementary coordinates. Write $\mathbf1$ for the complete-case pattern. Distinguish the selection probability $P(R=r\mid Y=y)$, the probability conditional on the coordinates observed under $r$,
+The components $Y^{(r)}$ and $Y^{(-r)}$ are observed and missing under the fixed pattern $r$. The symbol $-r$ labels complementary coordinates. Write $\mathbf1$ for the complete-case pattern. For each pattern $r$, define
 
 $$
-\pi_r(y^{(r)})=P(R=r\mid Y^{(r)}=y^{(r)}),
+\begin{aligned}
+\pi_r(y)&=P(R=r\mid Y=y),\\
+\pi_r(y^{(r)})&=P\{R=r\mid Y^{(r)}=y^{(r)}\}.
+\end{aligned}
 $$
 
-and the marginal pattern probability $P(R=r)$. In particular,
+The same symbol $\pi_r$ denotes two generally different conditional probabilities: $\pi_r(y)$ conditions on all variables, whereas $\pi_r(y^{(r)})$ conditions only on the coordinates observed under $r$. The argument indicates which conditioning variables are used. The marginal pattern probability is written directly as $P(R=r)$. In particular,
 
 $$
-\pi_r(Y^{(r)})=E\{P(R=r\mid Y)\mid Y^{(r)}\}.
+\pi_r(Y^{(r)})=E\{\pi_r(Y)\mid Y^{(r)}\}.
 $$
 
 If $f$ is the complete-data density and $f^{(r)}$ its marginal on coordinates $r$, then
@@ -40,7 +43,7 @@ $$
 f(y^{(r)},R=r)=f^{(r)}(y^{(r)})\pi_r(y^{(r)}).
 $$
 
-The left side is observed; its two factors need not be separately identified. In particular, $\pi_r$ is not automatically an estimable propensity score. The marginal $f^{(r)}$ is different from $f(y^{(r)}\mid R=r)$.
+The left side is observed; its two factors need not be separately identified. In particular, $\pi_r(y^{(r)})$ is not automatically an estimable propensity score. The marginal $f^{(r)}$ is different from $f(y^{(r)}\mid R=r)$.
 
 All equalities hold almost surely on the relevant support. Densities may also be probability mass functions. Additional positivity conditions are stated where used. Fully observed covariates are addressed in Section 7.
 
@@ -50,8 +53,8 @@ The patternwise definitions are
 
 $$
 \begin{array}{ll}
-\mathrm{MCAR}:&P(R=r\mid Y)=P(R=r)\quad\text{for every }r,\\[2pt]
-\mathrm{MAR}:&P(R=r\mid Y)=\pi_r(Y^{(r)})\quad\text{for every }r.
+\mathrm{MCAR}:&\pi_r(Y)=P(R=r)\quad\text{for every }r,\\[2pt]
+\mathrm{MAR}:&\pi_r(Y)=\pi_r(Y^{(r)})\quad\text{for every }r.
 \end{array}
 $$
 
@@ -96,7 +99,7 @@ $$
 f^{\mathrm{cp}}(y,r)=f(y)\pi_r(y^{(r)})
 $$
 
-defines a MAR counterpart with the same observed-data distribution and the same complete-data marginal. This supports inference for identified functionals of $f$; it does not assert that the actual mechanism $P(R=r\mid Y)$ is MAR or that its likelihood factorizes ignorably (Morikawa, Kano, and Sugasawa, 2026, Theorem 1).
+defines a MAR counterpart with the same observed-data distribution and the same complete-data marginal. This supports inference for identified functionals of $f$; it does not assert that the actual mechanism $\pi_r(Y)$ is MAR or that its likelihood factorizes ignorably (Morikawa, Kano, and Sugasawa, 2026, Theorem 1).
 
 ### 3.1. Binary nonresponse versus general monotone missingness
 
@@ -125,16 +128,16 @@ It borrows the distribution of the missing coordinates from complete cases with 
 Under complete-case positivity, Bayes' formula gives the equivalent selection-odds restriction
 
 $$
-\boxed{\frac{P(R=r\mid Y=y)}{P(R=\mathbf1\mid Y=y)}=O_r(y^{(r)}).}
+\boxed{\frac{\pi_r(y)}{\pi_{\mathbf1}(y)}=\operatorname{Odds}_r(y^{(r)}).}
 $$
 
 Consequently,
 
 $$
 \begin{aligned}
-P(R=\mathbf1\mid Y=y)
-&=\left\{1+\sum_{r\ne\mathbf1}O_r(y^{(r)})\right\}^{-1},\\
-P(R=r\mid Y=y)&=O_r(y^{(r)})P(R=\mathbf1\mid Y=y).
+\pi_{\mathbf1}(y)
+&=\left\{1+\sum_{r\ne\mathbf1}\operatorname{Odds}_r(y^{(r)})\right\}^{-1},\\
+\pi_r(y)&=\operatorname{Odds}_r(y^{(r)})\pi_{\mathbf1}(y).
 \end{aligned}
 $$
 
@@ -145,7 +148,7 @@ The denominator can involve coordinates missing under $r$. Thus CCMV permits MNA
 For a finite pattern set containing $\mathbf1$, assume
 
 $$
-P(R=\mathbf1\mid Y)>0\quad P_Y\text{-almost surely}.
+\pi_{\mathbf1}(Y)>0\quad P_Y\text{-almost surely}.
 $$
 
 Then the definitions imply
@@ -162,7 +165,7 @@ Appendix A.2 proves this directly. No Cartesian-product support assumption is ne
 To identify this intersection with MCAR, additional conditions are needed. One useful **bivariate** result assumes $Y=(Y_1,Y_2)$ and
 
 $$
-P(R=11\mid Y)>0,\qquad
+\pi_{11}(Y)>0,\qquad
 P(R=00)>0,\qquad
 P_{Y_1,Y_2}\sim P_{Y_1}\otimes P_{Y_2},
 $$
@@ -196,9 +199,9 @@ The right side pools the parent patterns; it does not require equality with each
 
 $$
 \begin{aligned}
-\frac{P(R=r\mid Y=y)}{\sum_{s\in\operatorname{pa}(r)}P(R=s\mid Y=y)}
-&=O_r(y^{(r)})\\
-&=\frac{P\{R=r\mid Y^{(r)}=y^{(r)}\}}
+\frac{\pi_r(y)}{\sum_{s\in\operatorname{pa}(r)}\pi_s(y)}
+&=\operatorname{Odds}_r(y^{(r)})\\
+&=\frac{\pi_r(y^{(r)})}
 {P\{R\in\operatorname{pa}(r)\mid Y^{(r)}=y^{(r)}\}},
 \qquad r\ne\mathbf 1.
 \end{aligned}
@@ -214,7 +217,7 @@ Two choices recover familiar assumptions:
 For the second choice, the selection odds reduce to
 
 $$
-\frac{P(R=r\mid Y=y)}{1-P(R=r\mid Y=y)}=O_r(y^{(r)}),
+\frac{\pi_r(y)}{1-\pi_r(y)}=\operatorname{Odds}_r(y^{(r)}),
 $$
 
 which is equivalent to MAR. Chen (2022, Section 4, "MAR and conditional independence") explicitly gives this nonregular graph representation. Thus
@@ -240,7 +243,7 @@ $$
 
 The response indicator cannot depend on its own value after conditioning on the other values and response indicators. Those other values can themselves be missing, so NSC need not be MAR.
 
-Sadinle and Reiter (2017) study nonparametric identification under ICIN. Malinsky, Shpitser, and Tchetgen Tchetgen (2022) develop semiparametric inference under NSC. Their construction assumes $P(R=\mathbf1\mid Y)>\sigma>0$ and requires the relevant leave-one-out patterns: each variable must sometimes be the only missing variable. Full-support positivity $P(R=r\mid Y)>0$ for every pattern is a convenient stronger sufficient support condition.
+Sadinle and Reiter (2017) study nonparametric identification under ICIN. Malinsky, Shpitser, and Tchetgen Tchetgen (2022) develop semiparametric inference under NSC. Their construction assumes $\pi_{\mathbf1}(Y)>\sigma>0$ and requires the relevant leave-one-out patterns: each variable must sometimes be the only missing variable. Full-support positivity $\pi_r(Y)>0$ for every pattern is a convenient stronger sufficient support condition.
 
 NSC and CCMV are distinct models in general. Neither “no self-censoring” nor “conditionally independent” means that ordinary MAR analysis is automatically justified.
 
@@ -258,7 +261,7 @@ $$
 R_j\perp(Y_{-j},R_{-j})\mid Y_j.
 $$
 
-SC alone does not establish identification. Li et al. require $P(R=r\mid Y=y)>c>0$ for every allowed pattern on the full support, an upward-closed pattern set
+SC alone does not establish identification. Li et al. require $\pi_r(y)>c>0$ for every allowed pattern on the full support, an upward-closed pattern set
 
 $$
 r\in\mathcal R,\quad r\le s
@@ -314,7 +317,7 @@ The response pattern may still depend on $X$. This is not unconditional MCAR for
 
 ![Relationships among CIM, MAR, MNAR, PMR, CCMV, and MCAR](assets/missingness_set_relationships.png)
 
-*Bivariate setting with $P(R=r\mid Y)>0$ for all four patterns and $P_{Y_1,Y_2}\sim P_{Y_1}\otimes P_{Y_2}$. The orange dashed rectangle marks PMR, allowing nonregular graphs as in Section 5. It contains both MAR and CCMV and also overlaps CIM outside MAR. The CCMV/CIM intersection is MCAR. MNAR is the region outside MAR.*
+*Bivariate setting with $\pi_r(Y)>0$ for all four patterns and $P_{Y_1,Y_2}\sim P_{Y_1}\otimes P_{Y_2}$. The orange dashed rectangle marks PMR, allowing nonregular graphs as in Section 5. It contains both MAR and CCMV and also overlaps CIM outside MAR. The CCMV/CIM intersection is MCAR. MNAR is the region outside MAR.*
 
 | Relationship | Scope |
 | --- | --- |
@@ -332,12 +335,11 @@ CIM and the generalized PMR family have no general inclusion relationship; MAR i
 
 ### A.1. CIM and MAR for binary nonresponse
 
-All equalities below hold almost surely. If $\mathcal R=\{\mathbf1,r_0\}$, then $\pi_{\mathbf1}(Y)=P(R=\mathbf1\mid Y)$. Hence CIM gives
+All equalities below hold almost surely. If $\mathcal R=\{\mathbf1,r_0\}$, then $Y^{(\mathbf1)}=Y$. Hence normalization and CIM give
 
 $$
 \begin{aligned}
-P(R=r_0\mid Y)&=1-P(R=\mathbf1\mid Y)\\
-&=1-\pi_{\mathbf1}(Y)\\
+\pi_{r_0}(Y)&=1-\pi_{\mathbf1}(Y)\\
 &=\pi_{r_0}(Y^{(r_0)}),
 \end{aligned}
 $$
@@ -346,13 +348,13 @@ which is MAR. The converse follows by summing the MAR identities. The complete p
 
 ### A.2. The intersection of CCMV and CIM
 
-Assume $s(Y):=P(R=\mathbf1\mid Y)>0$. CCMV is equivalent to
+Assume $s(Y):=\pi_{\mathbf1}(Y)>0$. CCMV is equivalent to
 
 $$
-P(R=r\mid Y)=a_r(Y^{(r)})s(Y),\qquad r\ne\mathbf1,
+\pi_r(Y)=a_r(Y^{(r)})s(Y),\qquad r\ne\mathbf1,
 $$
 
-for finite nonnegative functions $a_r$. Put $m_r=E\{s(Y)\mid Y^{(r)}\}$, so $\pi_r=a_rm_r$. Subtracting $\sum_r P(R=r\mid Y)=1$ from the CIM identity gives
+for finite nonnegative functions $a_r$. Put $m_r=E\{s(Y)\mid Y^{(r)}\}$, so $\pi_r(Y^{(r)})=a_rm_r$. Subtracting $\sum_r \pi_r(Y)=1$ from the CIM identity gives
 
 $$
 \sum_{r\ne\mathbf1}a_r(m_r-s)=0.
@@ -369,7 +371,7 @@ $$
 \end{aligned}
 $$
 
-Integrability follows from $a_rs^2=P(R=r\mid Y)\,s\le1$ and $a_rm_r^2=\pi_rm_r\le1$; no inverse-probability moment assumption is needed. Every nonnegative summand vanishes, so $a_rs=a_rm_r$, or $P(R=r\mid Y)=\pi_r(Y^{(r)})$. Thus CCMV and CIM imply MAR. Since MAR implies CIM,
+Integrability follows from $a_rs^2=\pi_r(Y)\,s\le1$ and $a_rm_r^2=\pi_r(Y^{(r)})m_r\le1$; no inverse-probability moment assumption is needed. Every nonnegative summand vanishes, so $a_rs=a_rm_r$, or $\pi_r(Y)=\pi_r(Y^{(r)})$. Thus CCMV and CIM imply MAR. Since MAR implies CIM,
 
 $$
 \mathrm{CCMV}\cap\mathrm{CIM}
@@ -383,14 +385,14 @@ This is a direct derivation from the definitions, under complete-case positivity
 Let $p=2$, allow patterns $11,10,01,00$, and assume
 
 $$
-P(R=11\mid Y)>0,\qquad P(R=00)>0,\qquad
+\pi_{11}(Y)>0,\qquad P(R=00)>0,\qquad
 P_{Y_1,Y_2}\sim P_{Y_1}\otimes P_{Y_2},
 $$
 
-where $\sim$ denotes mutual absolute continuity. Under CCMV and MAR, $P(R=00\mid Y)=P(R=00)>0$, while CCMV makes $P(R=00\mid Y)/P(R=11\mid Y)$ constant because pattern $00$ observes no variables. Therefore $P(R=11\mid Y)=c$ is constant. Normalization becomes
+where $\sim$ denotes mutual absolute continuity. Under CCMV and MAR, $\pi_{00}(Y)=P(R=00)>0$, while CCMV makes $\pi_{00}(Y)/\pi_{11}(Y)$ constant because pattern $00$ observes no variables. Therefore $\pi_{11}(Y)=c$ is constant. Normalization becomes
 
 $$
-P(R=10\mid Y_1)+P(R=01\mid Y_2)=1-c-P(R=00).
+\pi_{10}(Y_1)+\pi_{01}(Y_2)=1-c-P(R=00).
 $$
 
 Mutual absolute continuity transfers this identity to the product measure. Fubini's theorem then makes both functions constant. All pattern probabilities are constant, proving MCAR. Together with A.2,
@@ -401,7 +403,7 @@ $$
 =\mathrm{MCAR}
 $$
 
-within this class. The support assumption does not require independence. Alternatively, without pattern $00$, positivity of $P(R=10\mid Y)$ and $P(R=01\mid Y)$ makes $P(R=11\mid Y)$ measurable in each coordinate separately, giving the same conclusion. Conditional versions given always-observed $X$ yield $R\perp(Y_1,Y_2)\mid X$, not unconditional MCAR.
+within this class. The support assumption does not require independence. Alternatively, without pattern $00$, positivity of $\pi_{10}(Y)$ and $\pi_{01}(Y)$ makes $\pi_{11}(Y)$ measurable in each coordinate separately, giving the same conclusion. Conditional versions given always-observed $X$ yield $R\perp(Y_1,Y_2)\mid X$, not unconditional MCAR.
 
 ### A.4. Monotone missingness need not make CIM equivalent to MAR
 
@@ -415,13 +417,13 @@ For $0<\varepsilon<\min(c_{110},c_{100})$, define
 
 $$
 \begin{aligned}
-P(R=111\mid Y)&=c_{111},\\
-P(R=110\mid Y)&=c_{110}+\varepsilon H(Y),\\
-P(R=100\mid Y)&=c_{100}-\varepsilon H(Y).
+\pi_{111}(Y)&=c_{111},\\
+\pi_{110}(Y)&=c_{110}+\varepsilon H(Y),\\
+\pi_{100}(Y)&=c_{100}-\varepsilon H(Y).
 \end{aligned}
 $$
 
-Conditional expectation and the tower property give $\pi_r=c_r$ for every pattern, so CIM holds. However, $P(R=110\mid Y)$ is not measurable in $(Y_1,Y_2)$, so MAR fails. This is the construction in Proposition 1 of Morikawa, Kano and Sugasawa (2026).
+Conditional expectation and the tower property give $\pi_r(Y^{(r)})=c_r$ for every pattern, so CIM holds. However, $\pi_{110}(Y)$ is not measurable in $(Y_1,Y_2)$, so MAR fails. This is the construction in Proposition 1 of Morikawa, Kano and Sugasawa (2026).
 
 ### A.5. The MCAR conclusion does not extend to arbitrary dimension
 
@@ -429,12 +431,12 @@ For $p=3$, choose positive constants $c_r$ over all eight patterns, summing to o
 
 $$
 \begin{aligned}
-P(R=110\mid Y)&=c_{110}+\varepsilon h(Y_1),\\
-P(R=100\mid Y)&=c_{100}-\varepsilon h(Y_1),
+\pi_{110}(Y)&=c_{110}+\varepsilon h(Y_1),\\
+\pi_{100}(Y)&=c_{100}-\varepsilon h(Y_1),
 \end{aligned}
 $$
 
-and $P(R=r\mid Y)=c_r$ otherwise. Each probability depends only on observed coordinates, so MAR holds. Since $P(R=111\mid Y)$ is constant, every odds ratio $P(R=r\mid Y)/P(R=111\mid Y)$ also depends only on observed coordinates, proving CCMV. Yet the mechanism is not MCAR. This construction permits full product support and positivity of every pattern.
+and $\pi_r(Y)=c_r$ otherwise. Each probability depends only on observed coordinates, so MAR holds. Since $\pi_{111}(Y)$ is constant, every odds ratio $\pi_r(Y)/\pi_{111}(Y)$ also depends only on observed coordinates, proving CCMV. Yet the mechanism is not MCAR. This construction permits full product support and positivity of every pattern.
 
 ## References
 
