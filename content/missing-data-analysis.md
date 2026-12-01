@@ -33,43 +33,37 @@ $$
 O_i=(R_i,Y_i^{(R_i)}),\qquad i=1,\ldots,n.
 $$
 
-Keep three probabilities distinct:
+Keep the conditioning variables explicit:
 
 $$
-q_r(y)=P(R=r\mid Y=y)=g(r\mid y),
+\begin{aligned}
+&P(R=r\mid Y=y),\\
+&\pi_r(y^{(r)})=P\{R=r\mid Y^{(r)}=y^{(r)}\},\\
+&P(R=r).
+\end{aligned}
 $$
 
-$$
-\pi_r(u)=P\{R=r\mid Y^{(r)}=u\},\qquad
-\rho_r=P(R=r).
-$$
-
-Here $q_r$ conditions on all variables, $\pi_r$ only on the coordinates observed under $r$, and $\rho_r$ is the marginal pattern probability. In particular,
+The first probability conditions on all variables, $\pi_r$ only on the coordinates observed under $r$, and the last is the marginal pattern probability. In particular,
 
 $$
-\pi_r(u)=E\{q_r(Y)\mid Y^{(r)}=u\}.
+\pi_r(Y^{(r)})
+=E\{P(R=r\mid Y)\mid Y^{(r)}\}.
 $$
 
-Define the full-population marginal
+Let $f^{(r)}$ be the marginal density of $Y^{(r)}$ in the full population. The joint observed-data density at pattern $r$ is
 
 $$
-f^{(r)}(u)=\int f(u,v)\,\mathrm dv,
+f(y^{(r)},R=r)=f^{(r)}(y^{(r)})\pi_r(y^{(r)}).
 $$
 
-where $(u,v)$ are inserted into their original coordinates. The joint observed-data density at pattern $r$ is
+Consequently, for $P(R=r)>0$,
 
 $$
-p_O(r,u)=f^{(r)}(u)\pi_r(u).
+f\{y^{(r)}\mid R=r\}
+=\frac{f^{(r)}(y^{(r)})\pi_r(y^{(r)})}{P(R=r)}.
 $$
 
-Consequently, for $\rho_r>0$,
-
-$$
-f\{u\mid R=r\}
-=\frac{f^{(r)}(u)\pi_r(u)}{\rho_r},
-$$
-
-where the left side denotes the density of $Y^{(r)}$ within that pattern. It generally differs from $f^{(r)}$: observed cases need not represent the full population.
+The left side is the density of $Y^{(r)}$ within that pattern. It generally differs from $f^{(r)}$: observed cases need not represent the full population.
 
 ## 2. Monotone and nonmonotone patterns
 
@@ -85,34 +79,34 @@ For the binary nonresponse setting used below, let
 
 $$
 Y=(X^\top,Z)^\top,\qquad X\in\mathbb R^q,\quad Z\in\mathbb R,
-\qquad D=\mathbb I(Z\text{ is observed}),
+\qquad R_Z=\mathbb I(Z\text{ is observed}),
 $$
 
 with $X$ always observed. Then $p=q+1$ and
 
 $$
-R=(\mathbf1_q,D),\qquad
+R=(\mathbf1_q,R_Z),\qquad
 \mathcal R\subseteq\{(\mathbf1_q,0),(\mathbf1_q,1)\}.
 $$
 
-The scalar response indicator is $D$; $R$ remains a vector throughout.
+The scalar response indicator is $R_Z$; $R$ is the full observation-pattern vector. For observation $i$, write $R_{Z,i}$.
 
 The distinction matters even when there is no time ordering. In a survey, two items can be missing in different respondents, producing nonmonotone item nonresponse. An entire outcome block missing together can be treated as one response decision when the variables outside that block are always observed.
 
 ## 3. MCAR, MAR, and MNAR
 
-The usual mechanism definitions are conditions on $q_r$ (Rubin, 1976).
+The usual mechanism definitions describe $P(R=r\mid Y=y)$ (Rubin, 1976).
 
-- **Missing completely at random (MCAR):** $R\perp Y$, or $q_r(y)=\rho_r$ for every $r$.
-- **Missing at random (MAR):** for each fixed $r$, $q_r(y)$ depends only on $y^{(r)}$. Equivalently, $q_r(y)=\pi_r\{y^{(r)}\}$ almost surely.
+- **Missing completely at random (MCAR):** $R\perp Y$, or $P(R=r\mid Y=y)=P(R=r)$ for every $r$.
+- **Missing at random (MAR):** for each fixed $r$, $P(R=r\mid Y=y)$ depends only on $y^{(r)}$. Equivalently, $P(R=r\mid Y=y)=\pi_r\{y^{(r)}\}$ almost surely.
 - **Missing not at random (MNAR):** MAR fails; for some pattern, its probability depends on values missing under that pattern, even after conditioning on its observed coordinates.
 
 MCAR is a special case of MAR. MAR does not mean that the missingness is unrelated to the data, or that respondents form a representative subsample. Moreover, the variables allowed to explain missingness change with the pattern.
 
-For binary nonresponse, write $e(x,z)=P(D=1\mid X=x,Z=z)$. MCAR makes $e$ constant, while MAR gives
+For binary nonresponse, write $\pi(x,z)=P(R_Z=1\mid X=x,Z=z)$ and $\pi(x)=P(R_Z=1\mid X=x)$. MCAR makes $\pi(x,z)$ constant, while MAR gives
 
 $$
-e(x,z)=e(x),\qquad D\perp Z\mid X.
+\pi(x,z)=\pi(x),\qquad R_Z\perp Z\mid X.
 $$
 
 Under MNAR, response may still depend on $z$ at fixed $x$. Therefore, a respondent-only average generally does not estimate the population mean under MAR, although a correctly specified conditional regression can still be estimated from respondents.
@@ -126,17 +120,17 @@ These conditions refer to the underlying distribution, including values that are
 A selection model starts with the population distribution and then describes observation:
 
 $$
-p(y,r)=f(y)g(r\mid y).
+f(y,R=r)=f(y)P(R=r\mid Y=y).
 $$
 
-This formulation makes the response mechanism explicit. Under MNAR, one might model $e(x,z)$ using the possibly unobserved outcome. Specifying a functional form does not by itself establish identification of its parameters.
+This formulation makes the response mechanism explicit. Under MNAR, one might model $\pi(x,z)$ using the possibly unobserved outcome. Specifying a functional form does not by itself establish identification of its parameters.
 
 ### 4.2. Pattern-mixture models
 
 A pattern-mixture model reverses the factorization:
 
 $$
-p(y,r)=\rho_r f(y\mid R=r).
+f(y,R=r)=P(R=r) f(y\mid R=r).
 $$
 
 Within each stratum, the observed-coordinate distribution is estimable, but the conditional distribution of its missing coordinates requires an extrapolation restriction. Little (1993) develops this approach and restrictions connecting incomplete patterns to more informative ones. CCMV is one example, described in the detailed note.
@@ -148,7 +142,7 @@ Selection and pattern-mixture factorizations describe the same joint law when th
 A shared-parameter model introduces an unobserved variable $B$ with density $h$ and assumes $Y\perp R\mid B$:
 
 $$
-p(y,r)=\int f(y\mid b)g(r\mid b)h(b)\,\mathrm db.
+f(y,R=r)=\int f(y\mid b)P(R=r\mid B=b)h(b)\,\mathrm db.
 $$
 
 Dependence between outcomes and missingness is transmitted through $B$. With fully observed covariates, all terms can instead be conditional on $X$. Shared latent trajectories or random effects are useful in longitudinal dropout models; Wu and Carroll (1988) provide an early example. Conditional independence given an unobserved $B$ does not imply MAR given the observed data, and the latent model still needs an identification argument.
@@ -158,13 +152,13 @@ Dependence between outcomes and missingness is transmitted through $B$. With ful
 Consider $\mu=E(Z)$ and assume independent sampling, MAR, and response positivity:
 
 $$
-e(X)=P(D=1\mid X)>0\quad\text{almost surely}.
+\pi(X)=P(R_Z=1\mid X)>0\quad\text{almost surely}.
 $$
 
-Positivity ensures that the covariate values represented in the population have respondents. For stable estimation and standard variance theory, a lower bound $e(X)\geq\epsilon>0$ and suitable moment conditions are common sufficient assumptions. Define
+Positivity ensures that the covariate values represented in the population have respondents. For stable estimation and standard variance theory, a lower bound $\pi(X)\geq\epsilon>0$ and suitable moment conditions are common sufficient assumptions. Define
 
 $$
-m(x)=E(Z\mid X=x)=E(Z\mid X=x,D=1).
+m(x)=E(Z\mid X=x)=E(Z\mid X=x,R_Z=1).
 $$
 
 ### 5.1. Weighting, regression, and their combination
@@ -173,7 +167,7 @@ Three basic estimators are
 
 $$
 \widehat\mu_{\mathrm{IPW}}
-=\frac1n\sum_{i=1}^n\frac{D_iZ_i}{\widehat e(X_i)},
+=\frac1n\sum_{i=1}^n\frac{R_{Z,i}Z_i}{\widehat\pi(X_i)},
 \qquad
 \widehat\mu_{\mathrm{OR}}
 =\frac1n\sum_{i=1}^n\widehat m(X_i),
@@ -186,19 +180,19 @@ $$
 =\frac1n\sum_{i=1}^n
 \left[
 \widehat m(X_i)
-+\frac{D_i}{\widehat e(X_i)}\{Z_i-\widehat m(X_i)\}
++\frac{R_{Z,i}}{\widehat\pi(X_i)}\{Z_i-\widehat m(X_i)\}
 \right].
 $$
 
-Terms multiplied by $D_i$ are evaluated only for respondents. IPW reconstructs the population through response weights; outcome regression averages predictions over everyone's covariates. The doubly robust estimator adds a weighted residual correction (Bang and Robins, 2005).
+Terms multiplied by $R_{Z,i}$ are evaluated only for respondents. IPW reconstructs the population through response weights; outcome regression averages predictions over everyone's covariates. The doubly robust estimator adds a weighted residual correction (Bang and Robins, 2005).
 
 The mean is a convenient illustration, rather than the only target. Population moments and parameters defined by estimating equations can be approached through analogous weighted and augmented equations, with the nuisance regressions chosen for the target. Imputation offers a different interface: the same completed datasets can support several subsequent analyses.
 
-Under appropriate regularity conditions, IPW is consistent when $\widehat e$ consistently estimates $e$, and outcome regression is consistent when $\widehat m$ consistently estimates $m$. The combined estimator is consistent when either nuisance limit is correct. For limiting functions $e^*>0$ and $m^*$, its population bias is
+Under appropriate regularity conditions, IPW is consistent when $\widehat\pi$ consistently estimates $\pi$, and outcome regression is consistent when $\widehat m$ consistently estimates $m$. The combined estimator is consistent when either nuisance limit is correct. For limiting functions $\pi^*>0$ and $m^*$, its population bias is
 
 $$
 E\!\left[
-\left\{1-\frac{e(X)}{e^*(X)}\right\}
+\left\{1-\frac{\pi(X)}{\pi^*(X)}\right\}
 \{m^*(X)-m(X)\}
 \right],
 $$
@@ -208,13 +202,13 @@ which vanishes if either component is correct. This robustness still assumes MAR
 **Consistency and valid confidence intervals are separate claims.** With cross-fitting, both nuisance estimators consistent, suitable moments, and adequate positivity, a standard sufficient rate condition for the usual efficient influence-function expansion is
 
 $$
-\|\widehat e-e\|_2\,\|\widehat m-m\|_2=o_p(n^{-1/2}),
+\|\widehat\pi-\pi\|_2\,\|\widehat m-m\|_2=o_p(n^{-1/2}),
 $$
 
 where the norms are under the distribution of $X$. The resulting influence function is
 
 $$
-\phi(O)=m(X)-\mu+\frac{D}{e(X)}\{Z-m(X)\}.
+\phi(O)=m(X)-\mu+\frac{R_Z}{\pi(X)}\{Z-m(X)\}.
 $$
 
 This illustrates the orthogonal-score framework of Chernozhukov et al. (2018). When one working model remains misspecified, consistency alone does not justify using this variance formula unchanged; inference must account for the actual nuisance estimation procedure.
@@ -227,7 +221,7 @@ $$
 L(\theta,\psi)
 =\prod_{r\in\mathcal R}\prod_{i:R_i=r}
 \int_{\mathbb R^{p-|r|}} f_\theta(Y_i^{(r)},v)
-g_\psi(r\mid Y_i^{(r)},v)\,\mathrm dv.
+P_\psi\{R=r\mid Y^{(r)}=Y_i^{(r)},Y^{(-r)}=v\}\,\mathrm dv.
 $$
 
 Under MAR, the mechanism factors out of each integral. If $\theta$ and $\psi$ are distinct, likelihood inference for $\theta$ can use
@@ -242,16 +236,30 @@ Independent priors provide the analogous Bayesian separation (Rubin, 1976). Igno
 
 ## 6. What changes under MNAR?
 
-In binary nonresponse, observed data identify $P(D=1\mid X)$ and the respondent distribution $f(z\mid x,D=1)$. They do not generally identify $f(z\mid x,D=0)$. For $0<e(x,z)<1$, Bayes' rule gives the useful identity
+In binary nonresponse, observed data identify $\pi(x)=P(R_Z=1\mid X=x)$ and the respondent distribution $f(z\mid x,R_Z=1)$. They do not generally identify $f(z\mid x,R_Z=0)$. For $0<\pi(x,z)<1$, define the **nonresponse odds** by
 
 $$
-f(z\mid x,D=0)
+\operatorname{Odds}(x,z)=\frac{1-\pi(x,z)}{\pi(x,z)}.
+$$
+
+Bayes' rule gives
+
+$$
+f(z\mid x,R_Z=0)
 =
-\frac{f(z\mid x,D=1)\{1-e(x,z)\}/e(x,z)}
-{E[\{1-e(x,Z)\}/e(x,Z)\mid X=x,D=1]}.
+\frac{f(z\mid x,R_Z=1)\operatorname{Odds}(x,z)}
+{E\{\operatorname{Odds}(x,Z)\mid X=x,R_Z=1\}}.
 $$
 
-Thus, assumptions about response odds determine how the missing-outcome distribution differs from the respondent distribution. Under MAR the odds do not vary with $z$, and the two conditional distributions coincide.
+Thus, assumptions about the nonresponse odds determine how the missing-outcome distribution differs from the respondent distribution.
+
+Under MAR, $\pi(x,z)=\pi(x)$, so $\operatorname{Odds}(x,z)$ does not depend on $z$. The odds in the numerator and denominator cancel, giving
+
+$$
+f(z\mid x,R_Z=0)=f(z\mid x,R_Z=1)=f(z\mid x).
+$$
+
+The identity therefore becomes trivial under MAR: it simply restates the equality of the conditional outcome distributions implied by MAR.
 
 Identification under MNAR needs additional structure: an identifiable response model, suitable auxiliary information, restrictions on outcome distributions, or externally specified sensitivity parameters. Morikawa and Kim (2021) study semiparametric optimal estimation under a specified response mechanism and identification conditions. Miao and Tchetgen Tchetgen (2016) use a shadow variable: an observed variable associated with the outcome but conditionally independent of response given that outcome and other covariates. Their estimation results require the corresponding identification assumptions.
 
