@@ -37,13 +37,13 @@ $$
 \pi_r(Y^{(r)})=E\{\pi_r(Y)\mid Y^{(r)}\}.
 $$
 
-If $f$ is the complete-data density and $f^{(r)}$ its marginal on coordinates $r$, then
+Use $f$ for densities, with the arguments specifying the variables. In particular, $f(y^{(r)})$ is the marginal density of $Y^{(r)}$ in the full population, and
 
 $$
-f(y^{(r)},R=r)=f^{(r)}(y^{(r)})\pi_r(y^{(r)}).
+f(y^{(r)},R=r)=f(y^{(r)})\pi_r(y^{(r)}).
 $$
 
-The left side is observed; its two factors need not be separately identified. In particular, $\pi_r(y^{(r)})$ is not automatically an estimable propensity score. The marginal $f^{(r)}$ is different from $f(y^{(r)}\mid R=r)$.
+The left side is observed; its two factors need not be separately identified. In particular, $\pi_r(y^{(r)})$ is not automatically an estimable propensity score. The population marginal $f(y^{(r)})$ generally differs from the within-pattern density $f(y^{(r)}\mid R=r)$.
 
 All equalities hold almost surely on the relevant support. Densities may also be probability mass functions. Additional positivity conditions are stated where used. Fully observed covariates are addressed in Section 7.
 
@@ -82,21 +82,18 @@ $$
 Retain the observed entries and draw the missing entries from the conditional distribution under the true $f$. The resulting completed-data density is
 
 $$
-\begin{aligned}
-f_{\mathrm{comp}}(y)
-&=\sum_{r\in\mathcal R}
+\sum_{r\in\mathcal R}
 f(y^{(r)},R=r)\,
-f(y^{(-r)}\mid y^{(r)})\\
-&=f(y)\sum_{r\in\mathcal R}\pi_r(y^{(r)}).
-\end{aligned}
+f(y^{(-r)}\mid y^{(r)})
+=f(y)\sum_{r\in\mathcal R}\pi_r(y^{(r)}).
 $$
 
-Hence CIM is exactly $f_{\mathrm{comp}}=f$. It preserves the distribution after pooling patterns; it need not give the true missing-value distribution within each pattern.
+Hence CIM holds exactly when this density equals $f(y)$. It preserves the distribution after pooling patterns; it need not give the true missing-value distribution within each pattern.
 
-MAR implies CIM by summation. Under CIM,
+MAR implies CIM by summation. Under CIM, the joint density
 
 $$
-f^{\mathrm{cp}}(y,r)=f(y)\pi_r(y^{(r)})
+f(y)\pi_r(y^{(r)})
 $$
 
 defines a MAR counterpart with the same observed-data distribution and the same complete-data marginal. This supports inference for identified functionals of $f$; it does not assert that the actual mechanism $\pi_r(Y)$ is MAR or that its likelihood factorizes ignorably (Morikawa, Kano, and Sugasawa, 2026, Theorem 1).
@@ -148,7 +145,7 @@ The denominator can involve coordinates missing under $r$. Thus CCMV permits MNA
 For a finite pattern set containing $\mathbf1$, assume
 
 $$
-\pi_{\mathbf1}(Y)>0\quad P_Y\text{-almost surely}.
+\pi_{\mathbf1}(Y)>0\quad\text{almost surely}.
 $$
 
 Then the definitions imply
@@ -243,7 +240,7 @@ $$
 
 The response indicator cannot depend on its own value after conditioning on the other values and response indicators. Those other values can themselves be missing, so NSC need not be MAR.
 
-Sadinle and Reiter (2017) study nonparametric identification under ICIN. Malinsky, Shpitser, and Tchetgen Tchetgen (2022) develop semiparametric inference under NSC. Their construction assumes $\pi_{\mathbf1}(Y)>\sigma>0$ and requires the relevant leave-one-out patterns: each variable must sometimes be the only missing variable. Full-support positivity $\pi_r(Y)>0$ for every pattern is a convenient stronger sufficient support condition.
+Sadinle and Reiter (2017) study nonparametric identification under ICIN. Malinsky, Shpitser, and Tchetgen Tchetgen (2022) develop semiparametric inference under NSC. Their construction assumes that $\pi_{\mathbf1}(Y)$ is bounded away from zero and requires the relevant leave-one-out patterns: each variable must sometimes be the only missing variable. Full-support positivity $\pi_r(Y)>0$ for every pattern is a convenient stronger sufficient support condition.
 
 NSC and CCMV are distinct models in general. Neither “no self-censoring” nor “conditionally independent” means that ordinary MAR analysis is automatically justified.
 
@@ -261,7 +258,7 @@ $$
 R_j\perp(Y_{-j},R_{-j})\mid Y_j.
 $$
 
-SC alone does not establish identification. Li et al. require $\pi_r(y)>c>0$ for every allowed pattern on the full support, an upward-closed pattern set
+SC alone does not establish identification. Li et al. require the probabilities $\pi_r(y)$ to be uniformly bounded away from zero over all allowed patterns and the full support, an upward-closed pattern set
 
 $$
 r\in\mathcal R,\quad r\le s
@@ -348,30 +345,49 @@ which is MAR. The converse follows by summing the MAR identities. The complete p
 
 ### A.2. The intersection of CCMV and CIM
 
-Assume $s(Y):=\pi_{\mathbf1}(Y)>0$. CCMV is equivalent to
+Assume $\pi_{\mathbf1}(Y)>0$. Under CCMV,
 
 $$
-\pi_r(Y)=a_r(Y^{(r)})s(Y),\qquad r\ne\mathbf1,
+\begin{aligned}
+\pi_r(Y)
+&=\operatorname{Odds}_r(Y^{(r)})\pi_{\mathbf1}(Y),\\
+\pi_r(Y^{(r)})
+&=\operatorname{Odds}_r(Y^{(r)})
+E\{\pi_{\mathbf1}(Y)\mid Y^{(r)}\},
+\qquad r\ne\mathbf1.
+\end{aligned}
 $$
 
-for finite nonnegative functions $a_r$. Put $m_r=E\{s(Y)\mid Y^{(r)}\}$, so $\pi_r(Y^{(r)})=a_rm_r$. Subtracting $\sum_r \pi_r(Y)=1$ from the CIM identity gives
+CIM and normalization give
 
 $$
-\sum_{r\ne\mathbf1}a_r(m_r-s)=0.
+\sum_{r\ne\mathbf1}
+\{\pi_r(Y^{(r)})-\pi_r(Y)\}=0.
 $$
 
-Multiplication by $s$ and conditional expectation yield
+Multiplying by $\pi_{\mathbf1}(Y)$, taking expectations, and conditioning each summand on $Y^{(r)}$ yield
 
 $$
 \begin{aligned}
 0
-&=\sum_{r\ne\mathbf1}E\{a_rs(m_r-s)\}\\
-&=-\sum_{r\ne\mathbf1}E\left[a_r\operatorname{Var}\{s(Y)\mid Y^{(r)}\}\right]\\
-&=-\sum_{r\ne\mathbf1}E\{a_r(s-m_r)^2\}.
+&=\sum_{r\ne\mathbf1}E\left[
+\pi_{\mathbf1}(Y)
+\{\pi_r(Y^{(r)})-\pi_r(Y)\}
+\right]\\
+&=-\sum_{r\ne\mathbf1}E\left[
+\operatorname{Odds}_r(Y^{(r)})
+\operatorname{Var}\{\pi_{\mathbf1}(Y)\mid Y^{(r)}\}
+\right].
 \end{aligned}
 $$
 
-Integrability follows from $a_rs^2=\pi_r(Y)\,s\le1$ and $a_rm_r^2=\pi_r(Y^{(r)})m_r\le1$; no inverse-probability moment assumption is needed. Every nonnegative summand vanishes, so $a_rs=a_rm_r$, or $\pi_r(Y)=\pi_r(Y^{(r)})$. Thus CCMV and CIM imply MAR. Since MAR implies CIM,
+The expectations are finite because both products $\pi_{\mathbf1}(Y)\pi_r(Y^{(r)})$ and $\pi_{\mathbf1}(Y)\pi_r(Y)$ lie in $[0,1]$; no inverse-probability moment assumption is needed. Every nonnegative variance term must vanish. Wherever $\operatorname{Odds}_r(Y^{(r)})>0$, this gives $\pi_{\mathbf1}(Y)=E\{\pi_{\mathbf1}(Y)\mid Y^{(r)}\}$; where the odds are zero, both pattern probabilities are zero. Consequently,
+
+$$
+\pi_r(Y)=\pi_r(Y^{(r)}),
+$$
+
+so CCMV and CIM imply MAR. Since MAR implies CIM,
 
 $$
 \mathrm{CCMV}\cap\mathrm{CIM}
@@ -389,10 +405,10 @@ $$
 P_{Y_1,Y_2}\sim P_{Y_1}\otimes P_{Y_2},
 $$
 
-where $\sim$ denotes mutual absolute continuity. Under CCMV and MAR, $\pi_{00}(Y)=P(R=00)>0$, while CCMV makes $\pi_{00}(Y)/\pi_{11}(Y)$ constant because pattern $00$ observes no variables. Therefore $\pi_{11}(Y)=c$ is constant. Normalization becomes
+where $\sim$ denotes mutual absolute continuity. Under CCMV and MAR, $\pi_{00}(Y)=P(R=00)>0$, while CCMV makes $\pi_{00}(Y)/\pi_{11}(Y)$ constant because pattern $00$ observes no variables. Therefore $\pi_{11}(Y)=P(R=11)$ is constant. Normalization becomes
 
 $$
-\pi_{10}(Y_1)+\pi_{01}(Y_2)=1-c-P(R=00).
+\pi_{10}(Y_1)+\pi_{01}(Y_2)=1-P(R=11)-P(R=00).
 $$
 
 Mutual absolute continuity transfers this identity to the product measure. Fubini's theorem then makes both functions constant. All pattern probabilities are constant, proving MCAR. Together with A.2,
@@ -407,36 +423,30 @@ within this class. The support assumption does not require independence. Alterna
 
 ### A.4. Monotone missingness need not make CIM equivalent to MAR
 
-For $\mathcal R=\{111,110,100\}$, take positive constants $c_r$ summing to one and a bounded nonzero function $H(Y)$ satisfying
-
-$$
-|H(Y)|\le1,\qquad E\{H(Y)\mid Y_1,Y_2\}=0.
-$$
-
-For $0<\varepsilon<\min(c_{110},c_{100})$, define
+Let $Y_1,Y_2,Y_3$ be independent and uniformly distributed on $[-1,1]$. For $\mathcal R=\{111,110,100\}$, define
 
 $$
 \begin{aligned}
-\pi_{111}(Y)&=c_{111},\\
-\pi_{110}(Y)&=c_{110}+\varepsilon H(Y),\\
-\pi_{100}(Y)&=c_{100}-\varepsilon H(Y).
+\pi_{111}(Y)&=\frac13,\\
+\pi_{110}(Y)&=\frac13+\frac{Y_3}{6},\\
+\pi_{100}(Y)&=\frac13-\frac{Y_3}{6}.
 \end{aligned}
 $$
 
-Conditional expectation and the tower property give $\pi_r(Y^{(r)})=c_r$ for every pattern, so CIM holds. However, $\pi_{110}(Y)$ is not measurable in $(Y_1,Y_2)$, so MAR fails. This is the construction in Proposition 1 of Morikawa, Kano and Sugasawa (2026).
+These probabilities are positive and sum to one. Since $E(Y_3\mid Y_1,Y_2)=E(Y_3\mid Y_1)=0$, we have $\pi_r(Y^{(r)})=1/3$ for every pattern, so CIM holds. However, $\pi_{110}(Y)$ depends on $Y_3$, which is missing under pattern $110$, so MAR fails. This is a concrete instance of the construction in Proposition 1 of Morikawa, Kano and Sugasawa (2026).
 
 ### A.5. The MCAR conclusion does not extend to arbitrary dimension
 
-For $p=3$, choose positive constants $c_r$ over all eight patterns, summing to one. For bounded nonconstant $h(Y_1)$ and sufficiently small $\varepsilon>0$, set
+Again let $Y_1,Y_2,Y_3$ be independent and uniformly distributed on $[-1,1]$. Allow all eight patterns and set
 
 $$
 \begin{aligned}
-\pi_{110}(Y)&=c_{110}+\varepsilon h(Y_1),\\
-\pi_{100}(Y)&=c_{100}-\varepsilon h(Y_1),
+\pi_{110}(Y)&=\frac18+\frac{Y_1}{16},\\
+\pi_{100}(Y)&=\frac18-\frac{Y_1}{16},
 \end{aligned}
 $$
 
-and $\pi_r(Y)=c_r$ otherwise. Each probability depends only on observed coordinates, so MAR holds. Since $\pi_{111}(Y)$ is constant, every odds ratio $\pi_r(Y)/\pi_{111}(Y)$ also depends only on observed coordinates, proving CCMV. Yet the mechanism is not MCAR. This construction permits full product support and positivity of every pattern.
+and $\pi_r(Y)=1/8$ for the other six patterns. All eight probabilities are positive and sum to one. Each depends only on observed coordinates, so MAR holds. Since $\pi_{111}(Y)=1/8$, every odds ratio $\pi_r(Y)/\pi_{111}(Y)$ also depends only on observed coordinates, proving CCMV. Yet the mechanism is not MCAR because $\pi_{110}(Y)$ varies with $Y_1$. The complete-data distribution has full product support.
 
 ## References
 
